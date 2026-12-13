@@ -43,50 +43,67 @@
 
                 <div class="dashboard-options">
 
-                    {% for appointment in appointments %}
+                 
+            {% for appointment in appointments %}
 
-                        <div class="dashboard-item">
+                <div class="dashboard-item">
 
-                            <h3>
-                                Appointment #{{ appointment.appointment_id }}
-                            </h3>
+                <h3>
+                Appointment #{{ appointment.appointment_id }}
+                </h3>
 
-                            <p>
-                                <strong>Patient Name:</strong>
-                                {{ appointment.patient_name }}
-                            </p>
+                 <p>
+                <strong>Patient Name:</strong>
+                {{ appointment.patient_name }}
+                </p>
 
-                            <p>
-                                <strong>Phone Number:</strong>
-                                {{ appointment.phone_number }}
-                            </p>
+                <p>
+                <strong>Phone Number:</strong>
+                {{ appointment.phone_number }}
+                </p>
 
-                            <p>
-                                <strong>Appointment Date:</strong>
-                                {{ appointment.appointment_date.strftime('%d-%m-%Y') }}
-                            </p>
+                 <p>
+                <strong>Appointment Date:</strong>
+                {{ appointment.appointment_date.strftime('%d-%m-%Y') }}
+                </p>
 
-                            <p>
-                                <strong>Appointment Time:</strong>
-                                {{ appointment.appointment_time }}
-                            </p>
+                <p>
+                <strong>Appointment Time:</strong>
+                {{ appointment.appointment_time }}
+                </p>
 
-                            <p>
-                                <strong>Reason:</strong>
-                                {{ appointment.reason }}
-                            </p>
+                <p>
+                 <strong>Reason:</strong>
+                {{ appointment.reason }}
+                </p>
 
-                            <p>
-                                <strong>Status:</strong>
+                <p>
+                <strong>Status:</strong>
+                <span class="appointment-status {{ appointment.status|lower }}">
+                    {{ appointment.status }}
+                </span>
+                </p>
 
-                                <span class="appointment-status {{ appointment.status|lower }}">
-                                    {{ appointment.status }}
-                                </span>
-                            </p>
+                {% if appointment.status == 'Pending' %}
 
-                        </div>
+                <div class="appointment-actions">
 
-                    {% endfor %}
+                <form action="{{ url_for('confirm_appointment', appointment_id=appointment.appointment_id) }}" method="POST">
+                    <button type="submit">Confirm</button>
+                </form>
+
+                <form action="{{ url_for('reject_appointment', appointment_id=appointment.appointment_id) }}" method="POST">
+                    <button type="submit">Reject</button>
+                </form>
+
+                S</div>
+
+        {% endif %}
+
+    </div>
+
+{% endfor %}
+   
 
                 </div>
 

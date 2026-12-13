@@ -194,6 +194,36 @@ def doctor_appointments():
     )
 
 
+@app.route("/confirm-appointment/<int:appointment_id>", methods=["POST"])
+def confirm_appointment(appointment_id):
+
+    if "doctor_id" not in session:
+        flash("Please login as a doctor first!", "error")
+        return redirect(url_for("doctor_login"))
+
+    cursor = db.cursor()
+
+    query = """
+        UPDATE Appointments
+        SET status = 'Confirmed'
+        WHERE appointment_id = %s
+        AND doctor_id = %s
+        AND status = 'Pending'
+    """
+
+    cursor.execute(
+        query,
+        (appointment_id, session["doctor_id"])
+    )
+
+    db.commit()
+    cursor.close()
+
+    flash("Appointment confirmed successfully!", "success")
+
+    return redirect(url_for("doctor_appointments"))
+
+
 @app.route("/doctor-dashboard")
 def doctor_dashboard():
 
