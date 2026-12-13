@@ -772,6 +772,33 @@ def receptionist_doctors():
         doctors=doctors
     )
 
+@app.route("/receptionist-departments")
+def receptionist_departments():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            department_id,
+            department_name,
+            description
+        FROM Departments
+        ORDER BY department_name
+    """
+
+    cursor.execute(query)
+    departments = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "receptionist_departments.html",
+        departments=departments
+    )
+
 @app.route("/get-doctors/<int:department_id>")
 def get_doctors(department_id):
 
