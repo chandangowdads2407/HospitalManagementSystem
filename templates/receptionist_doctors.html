@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Doctor Details - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Hospital Doctors</h1>
+
+        <p>View doctor information and department details.</p>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Doctor ID</th>
+                        <th>Doctor Name</th>
+                        <th>Specialization</th>
+                        <th>Phone Number</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for doctor in doctors %}
+                    <tr>
+                        <td>{{ doctor.doctor_id }}</td>
+                        <td>{{ doctor.doctor_name }}</td>
+                        <td>{{ doctor.specialization }}</td>
+                        <td>{{ doctor.phone_number }}</td>
+                        <td>{{ doctor.email or 'Not Provided' }}</td>
+                        <td>{{ doctor.department_name }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">No doctors found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <a href="{{ url_for('receptionist_dashboard') }}">
+            Back to Receptionist Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>
