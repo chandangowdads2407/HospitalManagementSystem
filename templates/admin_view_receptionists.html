@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registered Receptionists - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Registered Hospital Receptionists</h1>
+        <p>View all receptionists registered in Carewell Hospital.</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Receptionist ID</th>
+                        <th>Name</th>
+                        <th>Date of Birth</th>
+                        <th>Gender</th>
+                        <th>Phone Number</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th>Joining Date</th>
+                        <th>Shift</th>
+                        <th>Employment Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for receptionist in receptionists %}
+                    <tr>
+                        <td>{{ receptionist.receptionist_id }}</td>
+                        <td>{{ receptionist.receptionist_name }}</td>
+                        <td>{{ receptionist.date_of_birth }}</td>
+                        <td>{{ receptionist.gender }}</td>
+                        <td>{{ receptionist.phone_number }}</td>
+                        <td>{{ receptionist.email }}</td>
+                        <td>{{ receptionist.address }}</td>
+                        <td>{{ receptionist.joining_date }}</td>
+                        <td>{{ receptionist.shift }}</td>
+                        <td>{{ receptionist.employment_status }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10">No receptionists found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <br>
+
+        <a href="{{ url_for('admin_receptionists') }}">
+            Back to Receptionist Management
+        </a>
+
+    </div>
+
+</body>
+</html>

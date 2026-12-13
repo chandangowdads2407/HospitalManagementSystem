@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receptionist Management - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Receptionist Management</h1>
+        <p>Manage receptionists registered in Carewell Hospital.</p>
+
+        <div class="dashboard-grid">
+
+            <a href="{{ url_for('admin_view_receptionists') }}"
+               class="dashboard-item">
+                <h3>View All Receptionists</h3>
+                <p>View receptionist details registered in the hospital.</p>
+            </a>
+
+            <a href="{{ url_for('admin_add_receptionist') }}"
+               class="dashboard-item">
+                <h3>Add New Receptionist</h3>
+                <p>Register a new receptionist in the hospital.</p>
+            </a>
+
+        </div>
+
+        <a href="{{ url_for('admin_dashboard') }}">
+            Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

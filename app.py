@@ -432,7 +432,128 @@ def admin_add_doctor():
         departments=departments
     )
 
-    
+@app.route("/admin-receptionists")
+def admin_receptionists():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    return render_template("admin_receptionists.html")
+
+@app.route("/admin-view-receptionists")
+def admin_view_receptionists():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            receptionist_id,
+            receptionist_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email,
+            address,
+            joining_date,
+            shift,
+            employment_status
+        FROM Receptionists
+        ORDER BY receptionist_id DESC
+    """
+
+    cursor.execute(query)
+    receptionists = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "admin_view_receptionists.html",
+        receptionists=receptionists
+    )
+
+
+@app.route("/admin-add-receptionist", methods=["GET", "POST"])
+def admin_add_receptionist():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    if request.method == "POST":
+
+        receptionist_name = request.form["receptionist_name"]
+        date_of_birth = request.form.get("date_of_birth") or None
+        gender = request.form.get("gender") or None
+        phone_number = request.form["phone_number"]
+        email = request.form["email"]
+        address = request.form.get("address") or None
+        joining_date = request.form.get("joining_date") or None
+        shift = request.form.get("shift") or None
+        employment_status = request.form["employment_status"]
+
+        password = request.form["password"]
+        confirm_password = request.form["confirm_password"]
+
+        if password != confirm_password:
+            flash("Passwords do not match!", "error")
+            return redirect(url_for("admin_add_receptionist"))
+
+        password_hash = generate_password_hash(password)
+
+        cursor = db.cursor()
+
+        query = """
+            INSERT INTO Receptionists
+            (
+                receptionist_name,
+                date_of_birth,
+                gender,
+                phone_number,
+                email,
+                address,
+                joining_date,
+                shift,
+                employment_status,
+                password_hash
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+
+        values = (
+            receptionist_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email,
+            address,
+            joining_date,
+            shift,
+            employment_status,
+            password_hash
+        )
+
+        try:
+            cursor.execute(query, values)
+            db.commit()
+
+            flash("Receptionist Added Successfully!", "success")
+
+        except mysql.connector.IntegrityError:
+            db.rollback()
+            flash("Phone number or email already exists!", "error")
+
+        finally:
+            cursor.close()
+
+        return redirect(url_for("admin_add_receptionist"))
+
+    return render_template("admin_add_receptionist.html")
+
+
 @app.route("/receptionist-dashboard")
 def receptionist_dashboard():
 
@@ -1633,6 +1754,9 @@ def logout():
 
     return redirect(url_for("login"))
 
+
+if __name__ == "__main__":
+    app.run(debug=True)
 
 if __name__ == "__main__":
     app.run(debug=True)

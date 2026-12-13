@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Receptionist - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="registration-card">
+
+        <h1>Add New Receptionist</h1>
+        <p>Enter the receptionist's details below.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>Receptionist Name</label>
+            <input type="text" name="receptionist_name" required>
+
+            <label>Date of Birth</label>
+            <input type="date" name="date_of_birth">
+
+            <label>Gender</label>
+            <select name="gender">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+
+            <label>Phone Number</label>
+            <input type="text" name="phone_number" required>
+
+            <label>Email</label>
+            <input type="email" name="email" required>
+
+            <label>Address</label>
+            <textarea name="address"></textarea>
+
+            <label>Joining Date</label>
+            <input type="date" name="joining_date">
+
+            <label>Shift</label>
+            <select name="shift">
+                <option value="">Select Shift</option>
+                <option value="Morning">Morning</option>
+                <option value="Afternoon">Afternoon</option>
+                <option value="Night">Night</option>
+            </select>
+
+            <label>Employment Status</label>
+            <select name="employment_status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+
+            <label>Temporary Password</label>
+            <input type="password" name="password" required>
+
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password" required>
+
+            <button type="submit">Add Receptionist</button>
+
+        </form>
+
+        <a href="{{ url_for('admin_receptionists') }}">
+            Back to Receptionist Management
+        </a>
+
+    </div>
+
+</body>
+</html>
