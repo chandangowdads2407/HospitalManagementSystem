@@ -584,7 +584,7 @@ body {
     margin-bottom: 25px;
 }
 
- {
+ .dashboard-item {
     padding: 18px;
     background: #f0f7fc;
     border-left: 4px solid #0878c9;
@@ -680,3 +680,44 @@ body {
     background: #b02a37;
 }
 
+
+/* APPOINTMENT ACTION BUTTONS */
+
+.appointment-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+    align-items: center;
+}
+
+.appointment-actions form {
+    margin: 0;
+}
+
+.confirm-btn,
+.reject-btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.confirm-btn {
+    background-color: #198754;
+}
+
+.confirm-btn:hover {
+    background-color: #146c43;
+}
+
+.reject-btn {
+    background-color: #dc3545;
+}
+
+.reject-btn:hover {
+    background-color: #bb2d3b;
+}

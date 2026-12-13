@@ -84,21 +84,27 @@
                 </span>
                 </p>
 
-                {% if appointment.status == 'Pending' %}
+                
+            {% if appointment.status == 'Pending' %}
 
-                <div class="appointment-actions">
+            <div class="appointment-actions">
 
-                <form action="{{ url_for('confirm_appointment', appointment_id=appointment.appointment_id) }}" method="POST">
-                    <button type="submit">Confirm</button>
-                </form>
+            <form action="{{ url_for('confirm_appointment', appointment_id=appointment.appointment_id) }}" method="POST">
+            <button type="submit" class="confirm-btn">
+                Confirm
+            </button>
+            </form>
 
-                <form action="{{ url_for('reject_appointment', appointment_id=appointment.appointment_id) }}" method="POST">
-                    <button type="submit">Reject</button>
-                </form>
+            <form action="{{ url_for('reject_appointment', appointment_id=appointment.appointment_id) }}" method="POST">
+            <button type="submit" class="reject-btn">
+                Reject
+            </button>
+            </form>
 
-                S</div>
+            </div>
 
-        {% endif %}
+            {% endif %}
+
 
     </div>
 
