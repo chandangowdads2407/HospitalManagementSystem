@@ -238,6 +238,97 @@ def admin_dashboard():
 
     return render_template("admin_dashboard.html")
 
+@app.route("/admin-patients")
+def admin_patients():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    return render_template("admin_patients.html")
+
+@app.route("/admin-view-patients")
+def admin_view_patients():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            patient_id,
+            patient_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email
+        FROM Patients
+        ORDER BY patient_id DESC
+    """
+
+    cursor.execute(query)
+    patients = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "admin_view_patients.html",
+        patients=patients
+    )
+
+@app.route("/admin-register-patient", methods=["GET", "POST"])
+def admin_register_patient():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    if request.method == "POST":
+
+        patient_name = request.form["patient_name"]
+        date_of_birth = request.form["date_of_birth"]
+        gender = request.form["gender"]
+        phone_number = request.form["phone_number"]
+        email = request.form.get("email") or None
+        address = request.form.get("address") or None
+
+        cursor = db.cursor()
+
+        query = """
+            INSERT INTO Patients
+            (patient_name, date_of_birth, gender,
+             phone_number, email, address)
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """
+
+        values = (
+            patient_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email,
+            address
+        )
+
+        try:
+            cursor.execute(query, values)
+            db.commit()
+
+            flash("Patient Registered Successfully!", "success")
+
+        except mysql.connector.IntegrityError:
+            db.rollback()
+            flash("Phone number or email already exists!", "error")
+
+        finally:
+            cursor.close()
+
+        return redirect(url_for("admin_register_patient"))
+
+    return render_template("admin_register_patient.html")
+
+
 @app.route("/receptionist-dashboard")
 def receptionist_dashboard():
 

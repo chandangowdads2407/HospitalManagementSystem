@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Management - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Patient Management</h1>
+        <p>Manage all registered hospital patients.</p>
+
+        <div class="dashboard-grid">
+
+            <a href="{{ url_for('admin_view_patients') }}"
+               class="dashboard-item">
+
+                <h3>View All Patients</h3>
+                <p>View patient details registered in the hospital.</p>
+
+            </a>
+
+            <a href="{{ url_for('admin_register_patient') }}"
+               class="dashboard-item">
+
+                <h3>Register New Patient</h3>
+                <p>Add a new patient to the hospital database.</p>
+
+            </a>
+
+        </div>
+
+        <a href="{{ url_for('admin_dashboard') }}">
+            Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>
