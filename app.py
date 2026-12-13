@@ -159,6 +159,7 @@ def doctor_login():
 def receptionist_login():
 
     if request.method == "POST":
+        print("RECEPTIONIST LOGIN FORM SUBMITTED")
 
         phone_number = request.form["phone_number"]
         password = request.form["password"]

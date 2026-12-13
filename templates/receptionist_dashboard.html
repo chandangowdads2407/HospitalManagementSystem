@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Receptionist Dashboard - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Receptionist Dashboard</h1>
+
+        <h2>Welcome, {{ session['receptionist_name'] }}!</h2>
+
+        <p>
+            Manage hospital patients, appointments,
+            medical records and doctor information.
+        </p>
+
+        <div class="dashboard-grid">
+
+            <div class="dashboard-item">
+                <h3>Patient Management</h3>
+                <p>Register and view patient details.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>Appointment Management</h3>
+                <p>Book and manage patient appointments.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>Medical Records</h3>
+                <p>View basic patient medical information.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>Doctor Details</h3>
+                <p>View doctor information.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>Department Details</h3>
+                <p>View hospital departments.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>My Profile</h3>
+                <p>View receptionist account details.</p>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('home') }}">Back to Home</a>
+
+    </div>
+
+</body>
+</html>

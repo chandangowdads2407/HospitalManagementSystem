@@ -36,22 +36,48 @@
         <div class="nav-actions">
 
     
+
 <div class="nav-actions">
 
-    <a href="/login" class="nav-button">
-        Patient Login
-    </a>
-    <a href="{{ url_for('doctor_login') }}" class="nav-button">
-    Doctor Login
-</a>
+    <div class="login-dropdown">
 
-    <a href="/register" class="register-button">
-        Patient Registration
-    </a>
+        <button class="nav-button login-dropbtn">
+            Login
+            <span>▼</span>
+        </button>
 
-    
-<a href="{{ url_for('book_appointment') }}" class="primary-button">Book Appointment</a>
+        <div class="login-dropdown-content">
+
+            <a href="{{ url_for('login') }}">
+                Patient Login
+            </a>
+
+            <a href="{{ url_for('doctor_login') }}">
+                Doctor Login
+            </a>
+
+            <a href="{{ url_for('receptionist_login') }}">
+                Receptionist Login
+            </a>
+
+            <a href="/admin-login">
+                Admin Login
+            </a>
+
+        </div>
+
+    </div>
+
+        <a href="/register" class="register-button">
+             Patient Registration
+        </a>
+
+        <a href="{{ url_for('book_appointment') }}" class="primary-button">
+            Book Appointment
+        </a>
+
 </div>
+
 
 
 </div>
