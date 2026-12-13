@@ -155,6 +155,54 @@ def doctor_login():
     return render_template("doctor_login.html")
 
 
+@app.route("/receptionist-login", methods=["GET", "POST"])
+def receptionist_login():
+
+    if request.method == "POST":
+
+        phone_number = request.form["phone_number"]
+        password = request.form["password"]
+
+        cursor = db.cursor(dictionary=True)
+
+        query = """
+            SELECT *
+            FROM Receptionists
+            WHERE phone_number = %s
+            AND employment_status = 'Active'
+        """
+
+        cursor.execute(query, (phone_number,))
+        receptionist = cursor.fetchone()
+        cursor.close()
+
+        if receptionist and check_password_hash(
+            receptionist["password_hash"], password
+        ):
+
+            session.clear()
+            session["receptionist_id"] = receptionist["receptionist_id"]
+            session["receptionist_name"] = receptionist["receptionist_name"]
+
+            return redirect(url_for("receptionist_dashboard"))
+
+        else:
+            flash("Invalid phone number or password!", "error")
+            return redirect(url_for("receptionist_login"))
+
+    return render_template("receptionist_login.html")
+
+@app.route("/receptionist-dashboard")
+def receptionist_dashboard():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    return render_template(
+        "receptionist_dashboard.html"
+    )
+
 @app.route("/doctor-appointments")
 def doctor_appointments():
 

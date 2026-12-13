@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Receptionist Login - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="registration-page">
+
+    <div class="registration-container">
+
+        <div class="registration-header">
+            <h1>Carewell Hospital</h1>
+            <h2>Receptionist Login</h2>
+            <p>Login to access the hospital management system</p>
+        </div>
+
+        <div class="registration-card">
+
+            <form method="POST">
+
+                <label>Phone Number</label>
+                <input type="tel"
+                       name="phone_number"
+                       placeholder="Enter phone number"
+                       required>
+
+                <label>Password</label>
+                <input type="password"
+                       name="password"
+                       placeholder="Enter password"
+                       required>
+
+                <button type="submit" class="registration-submit">
+                    Login
+                </button>
+
+            </form>
+
+            <div class="registration-footer">
+                <a href="{{ url_for('home') }}">Back to Home</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
