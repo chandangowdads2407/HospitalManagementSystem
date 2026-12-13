@@ -27,35 +27,36 @@
 
             {% if appointments %}
 
+                
                 {% for appointment in appointments %}
 
                     <div class="dashboard-item">
 
                         <h3>Appointment #{{ appointment.appointment_id }}</h3>
 
-                        <p>
-                            <strong>Doctor:</strong>
-                            {{ appointment.doctor_name }}
+                         <p>
+                             <strong>Doctor:</strong>
+                                {{ appointment.doctor_name }}
                         </p>
 
                         <p>
                             <strong>Department:</strong>
-                            {{ appointment.department_name }}
+                                {{ appointment.department_name }}
                         </p>
 
                         <p>
                             <strong>Date:</strong>
-                            {{ appointment.appointment_date.strftime('%d-%m-%Y') }}
+                                {{ appointment.appointment_date.strftime('%d-%m-%Y') }}
                         </p>
 
                         <p>
                             <strong>Time:</strong>
-                            {{ appointment.appointment_time }}
+                                {{ appointment.appointment_time }}
                         </p>
 
                         <p>
                             <strong>Reason:</strong>
-                            {{ appointment.reason or 'Not provided' }}
+                                {{ appointment.reason or 'Not provided' }}
                         </p>
 
                         <p>
@@ -65,6 +66,22 @@
                                 {{ appointment.status }}
                             </span>
                         </p>
+
+                        {% if appointment.status in ['Pending', 'Confirmed'] %}
+
+                            <div class="appointment-actions">
+
+                                <form action="{{ url_for('cancel_appointment', appointment_id=appointment.appointment_id) }}" method="POST">
+
+                                    <button type="submit" class="reject-btn">
+                                        Cancel Appointment
+                                    </button>
+
+                                </form>
+
+                             </div>
+
+                        {% endif %}
 
                     </div>
 

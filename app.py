@@ -516,6 +516,40 @@ def my_appointments():
     )
 
 
+@app.route("/cancel-appointment/<int:appointment_id>", methods=["POST"])
+def cancel_appointment(appointment_id):
+
+    if "patient_id" not in session:
+        flash("Please login first!", "error")
+        return redirect(url_for("login"))
+
+    cursor = db.cursor()
+
+    query = """
+        UPDATE Appointments
+        SET status = 'Cancelled'
+        WHERE appointment_id = %s
+        AND patient_id = %s
+        AND status IN ('Pending', 'Confirmed')
+    """
+
+    cursor.execute(
+        query,
+        (appointment_id, session["patient_id"])
+    )
+
+    db.commit()
+
+    if cursor.rowcount > 0:
+        flash("Appointment cancelled successfully!", "success")
+    else:
+        flash("Unable to cancel this appointment!", "error")
+
+    cursor.close()
+
+    return redirect(url_for("my_appointments"))
+
+
 @app.route("/doctor-patients")
 def doctor_patients():
 
