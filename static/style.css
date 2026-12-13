@@ -849,3 +849,48 @@ body {
     background-color: #d1e7dd;
     color: #0f5132;
 }
+
+/* RECEPTIONIST PATIENT REGISTRATION FORM */
+
+.registration-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.registration-card form label {
+    display: block;
+    margin-top: 8px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.registration-card form input,
+.registration-card form select,
+.registration-card form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    box-sizing: border-box;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+}
+
+.registration-card form input:focus,
+.registration-card form select:focus,
+.registration-card form textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.registration-card form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.registration-card form button {
+    width: 100%;
+    margin-top: 15px;
+}
