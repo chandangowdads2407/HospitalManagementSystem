@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Patients - Carewell Hospital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Registered Patients</h1>
+        <p>View all patients registered at Carewell Hospital.</p>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>Patient Name</th>
+                        <th>Date of Birth</th>
+                        <th>Gender</th>
+                        <th>Phone Number</th>
+                        <th>Email</th>
+                        
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for patient in patients %}
+                    <tr>
+                        <td>{{ patient.patient_id }}</td>
+                        <td>{{ patient.patient_name }}</td>
+                        <td>{{ patient.date_of_birth.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ patient.gender }}</td>
+                        <td>{{ patient.phone_number }}</td>
+                        <td>{{ patient.email or 'Not Provided' }}</td>
+                        <td>
+                            <a href="{{ url_for('receptionist_patient_details', patient_id=patient.patient_id) }}"
+                                class="nav-button">
+                                    View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">No patients registered yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <a href="{{ url_for('receptionist_patients') }}">
+            Back to Patient Management
+        </a>
+
+    </div>
+
+</body>
+</html>

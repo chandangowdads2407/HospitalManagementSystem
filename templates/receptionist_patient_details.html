@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Details - Carewell Hospital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="registration-container">
+
+        <div class="registration-card">
+
+            <h2>Patient Details</h2>
+            <p>Complete patient information.</p>
+
+            <div class="patient-details">
+
+                <p><strong>Patient ID:</strong> {{ patient.patient_id }}</p>
+
+                <p><strong>Patient Name:</strong> {{ patient.patient_name }}</p>
+
+                <p><strong>Date of Birth:</strong>
+                    {{ patient.date_of_birth.strftime('%d-%m-%Y') }}
+                </p>
+
+                <p><strong>Gender:</strong> {{ patient.gender }}</p>
+
+                <p><strong>Phone Number:</strong> {{ patient.phone_number }}</p>
+
+                <p><strong>Email:</strong> {{ patient.email or 'Not Provided' }}</p>
+
+                <p><strong>Address:</strong> {{ patient.address or 'Not Provided' }}</p>
+
+            </div>
+
+            <a href="{{ url_for('receptionist_view_patients') }}">
+                Back to All Patients
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

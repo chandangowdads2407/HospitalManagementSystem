@@ -894,3 +894,46 @@ body {
     width: 100%;
     margin-top: 15px;
 }
+
+
+/* RECEPTIONIST PATIENT TABLE */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin: 25px 0;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 50, 100, 0.08);
+}
+
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+    text-align: left;
+}
+
+.table-container th {
+    background-color: #075b9b;
+    color: #ffffff;
+    padding: 15px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.table-container td {
+    padding: 14px 15px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.table-container tbody tr:hover {
+    background-color: #f0f7ff;
+}
+
+.table-container tbody tr:last-child td {
+    border-bottom: none;
+}

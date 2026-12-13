@@ -264,7 +264,74 @@ def receptionist_register_patient():
 
     return render_template("receptionist_register_patient.html")
 
-    
+
+@app.route("/receptionist-view-patients")
+def receptionist_view_patients():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            patient_id,
+            patient_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email
+        FROM Patients
+        ORDER BY patient_id DESC
+    """
+
+    cursor.execute(query)
+    patients = cursor.fetchall()
+
+    cursor.close()
+
+    return render_template(
+        "receptionist_view_patients.html",
+        patients=patients
+    )
+
+@app.route("/receptionist-patient-details/<int:patient_id>")
+def receptionist_patient_details(patient_id):
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            patient_id,
+            patient_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email,
+            address
+        FROM Patients
+        WHERE patient_id = %s
+    """
+
+    cursor.execute(query, (patient_id,))
+    patient = cursor.fetchone()
+
+    cursor.close()
+
+    if not patient:
+        flash("Patient not found!", "error")
+        return redirect(url_for("receptionist_view_patients"))
+
+    return render_template(
+        "receptionist_patient_details.html",
+        patient=patient
+    )
+  
 @app.route("/doctor-appointments")
 def doctor_appointments():
 
