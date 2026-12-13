@@ -204,6 +204,67 @@ def receptionist_dashboard():
         "receptionist_dashboard.html"
     )
 
+@app.route("/receptionist-patients")
+def receptionist_patients():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    return render_template("receptionist_patients.html")
+
+@app.route("/receptionist-register-patient", methods=["GET", "POST"])
+def receptionist_register_patient():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    if request.method == "POST":
+
+        patient_name = request.form["patient_name"]
+        date_of_birth = request.form["date_of_birth"]
+        gender = request.form["gender"]
+        phone_number = request.form["phone_number"]
+        email = request.form.get("email") or None
+        address = request.form.get("address") or None
+
+        cursor = db.cursor()
+
+        query = """
+            INSERT INTO Patients
+            (patient_name, date_of_birth, gender,
+             phone_number, email, address)
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """
+
+        values = (
+            patient_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email,
+            address
+        )
+
+        try:
+            cursor.execute(query, values)
+            db.commit()
+
+            flash("Patient Registered Successfully!", "success")
+
+        except mysql.connector.IntegrityError:
+            db.rollback()
+            flash("Phone number or email already exists!", "error")
+
+        finally:
+            cursor.close()
+
+        return redirect(url_for("receptionist_register_patient"))
+
+    return render_template("receptionist_register_patient.html")
+
+    
 @app.route("/doctor-appointments")
 def doctor_appointments():
 

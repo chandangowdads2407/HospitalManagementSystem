@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Patient - Carewell Hospital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="registration-container">
+
+        <div class="registration-card">
+
+            <h1>Register New Patient</h1>
+            <p>Enter the patient's personal information.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+
+                <label>Patient Name</label>
+                <input type="text" name="patient_name" required>
+
+                <label>Date of Birth</label>
+                <input type="date" name="date_of_birth" required>
+
+                <label>Gender</label>
+                <select name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label>Phone Number</label>
+                <input type="tel" name="phone_number" required>
+
+                <label>Email</label>
+                <input type="email" name="email">
+
+                <label>Address</label>
+                <textarea name="address"></textarea>
+
+                <button type="submit" class="registration-submit">
+                    Register Patient
+                </button>
+
+            </form>
+
+            <a href="{{ url_for('receptionist_patients') }}">
+                Back to Patient Management
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
