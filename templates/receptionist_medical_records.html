@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Medical Records - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Patient Medical Records</h1>
+
+        <p>View basic patient medical record information.</p>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Record ID</th>
+                        <th>Patient Name</th>
+                        <th>Record Date</th>
+                        <th>Diagnosis</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.record_id }}</td>
+                        <td>{{ record.patient_name }}</td>
+                        <td>{{ record.record_date.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ record.diagnosis }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">No medical records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <a href="{{ url_for('receptionist_dashboard') }}">
+            Back to Receptionist Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

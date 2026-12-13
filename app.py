@@ -707,6 +707,38 @@ def receptionist_book_appointment():
         departments=departments
     )
 
+
+@app.route("/receptionist-medical-records")
+def receptionist_medical_records():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            mr.record_id,
+            p.patient_name,
+            mr.record_date,
+            mr.diagnosis
+        FROM MedicalRecords mr
+        JOIN Patients p
+            ON mr.patient_id = p.patient_id
+        ORDER BY mr.record_date DESC
+    """
+
+    cursor.execute(query)
+    records = cursor.fetchall()
+
+    cursor.close()
+
+    return render_template(
+        "receptionist_medical_records.html",
+        records=records
+    )
+
 @app.route("/get-doctors/<int:department_id>")
 def get_doctors(department_id):
 
