@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="registration-page">
+
+    <div class="registration-container">
+
+        <div class="registration-header">
+            <h1>Carewell Hospital</h1>
+            <p>My Profile</p>
+            <span>View your doctor account information.</span>
+        </div>
+
+        <div class="registration-card">
+
+            <h2>Doctor Information</h2>
+
+            {% if doctor %}
+
+                <div class="dashboard-item">
+                    <p><strong>Doctor ID:</strong> {{ doctor.doctor_id }}</p>
+                    <p><strong>Name:</strong> {{ doctor.doctor_name }}</p>
+                    <p><strong>Specialization:</strong> {{ doctor.specialization }}</p>
+                    <p><strong>Department:</strong> {{ doctor.department_name }}</p>
+                    <p><strong>Phone Number:</strong> {{ doctor.phone_number }}</p>
+                    <p><strong>Email:</strong> {{ doctor.email }}</p>
+                </div>
+
+            {% else %}
+
+                <p>Doctor profile not found.</p>
+
+            {% endif %}
+
+            <a href="{{ url_for('doctor_dashboard') }}"
+               class="registration-submit dashboard-logout">
+                Back to Doctor Dashboard
+            </a>
+
+        </div>
+
+        <p class="registration-footer">
+            © 2026 Carewell Hospital. All Rights Reserved.
+        </p>
+
+    </div>
+
+</body>
+</html>

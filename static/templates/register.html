@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Registration | Carewell Hospital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="registration-page">
+
+    <div class="registration-container">
+
+        <div class="registration-header">
+            <h1>Carewell Hospital</h1>
+            <p>Patient Registration</p>
+            <span>Register with us for better healthcare.</span>
+        </div>
+
+        <div class="registration-card">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+
+            <h2>Create Patient Account</h2>
+            <p class="form-description">
+                Please fill in your details below.
+            </p>
+
+            <form action="/register" method="POST" class="registration-form">
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="patient_name"
+                           placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" name="date_of_birth" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select name="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone_number"
+                           placeholder="Enter phone number"
+                           maxlength="15" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email"
+                           placeholder="Enter email address">
+                </div>
+
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea name="address" rows="3"
+                              placeholder="Enter your address"></textarea>
+                </div>
+
+<div class="form-group">
+    <label>Create Password</label>
+    <input type="password"
+           name="password"
+           placeholder="Create a password"
+           minlength="8"
+           required>
+</div>
+
+<div class="form-group">
+    <label>Confirm Password</label>
+    <input type="password"
+           name="confirm_password"
+           placeholder="Confirm your password"
+           minlength="8"
+           required>
+</div>
+
+
+
+                <button type="submit" class="registration-submit">
+                    Register Now
+                </button>
+
+            </form>
+
+            <a href="/" class="back-home">← Back to Home</a>
+
+        </div>
+
+        <p class="registration-footer">
+            © 2026 Carewell Hospital. All Rights Reserved.
+        </p>
+
+    </div>
+
+</body>
+</html>

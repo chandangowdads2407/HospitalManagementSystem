@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard | Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="registration-page">
+
+    <div class="registration-container">
+
+        <div class="registration-header">
+            <h1>Carewell Hospital</h1>
+            <p>Doctor Dashboard</p>
+            <span>Welcome, {{ doctor_name }}!</span>
+            <span>Manage your appointments and patient medical records.</span>
+        </div>
+
+        <div class="registration-card">
+
+            <h2>Dashboard</h2>
+
+            <div class="dashboard-options">
+
+                <a href="{{ url_for('doctor_appointments') }}"
+                   class="dashboard-link">
+                    <div class="dashboard-item">
+                        <h3>My Appointments</h3>
+                        <p>View and manage your patient appointments.</p>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('doctor_patients') }}"
+                   class="dashboard-link">
+                    <div class="dashboard-item">
+                        <h3>Patient Medical Records</h3>
+                        <p>View patient details and manage medical records.</p>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('doctor_profile') }}"
+                    class="dashboard-link">
+                    <div class="dashboard-item">
+                        <h3>My Profile</h3>
+                        <p>View your doctor account information.</p>
+                    </div>
+                </a>
+
+            </div>
+
+            <a href="{{ url_for('logout') }}"
+               class="registration-submit dashboard-logout">
+                Logout
+            </a>
+
+        </div>
+
+        <p class="registration-footer">
+            © 2026 Carewell Hospital. All Rights Reserved.
+        </p>
+
+    </div>
+
+</body>
+</html>

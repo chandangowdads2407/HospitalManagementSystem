@@ -1,0 +1,682 @@
+
+/* GENERAL STYLING */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f7fc;
+    color: #18334b;
+}
+
+/* NAVIGATION BAR */
+.navbar {
+    min-height: 85px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 4%;
+    gap: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #123d60;
+}
+
+.logo span {
+    font-size: 42px;
+    color: #087dbb;
+}
+
+.logo h2 {
+    font-family: Georgia, serif;
+    letter-spacing: 2px;
+    font-size: 21px;
+}
+
+.logo p {
+    font-size: 9px;
+    margin-top: 3px;
+}
+
+.navbar nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.navbar nav a {
+    text-decoration: none;
+    color: #263b4c;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.navbar nav a:hover,
+.navbar nav a.active {
+    color: #087dbb;
+}
+
+.nav-button,
+.primary-button {
+    display: inline-block;
+    background: #087dbb;
+    color: white;
+    text-decoration: none;
+    padding: 13px 22px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.nav-button:hover,
+.primary-button:hover {
+    background: #075d91;
+}
+
+/* HERO SECTION */
+.hero {
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    background: #eaf3fc;
+    overflow: hidden;
+}
+
+.hero-content {
+    width: 52%;
+    padding: 55px 6%;
+}
+
+.hero-content h4 {
+    color: #087dbb;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+.hero-content h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.15;
+    color: #102d49;
+    font-weight: normal;
+}
+
+.line {
+    width: 35px;
+    height: 2px;
+    background: #4c91b8;
+    margin: 20px 0;
+}
+
+.hero-content p {
+    color: #526576;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+    max-width: 430px;
+}
+
+.hero-image {
+    width: 48%;
+    height: 430px;
+}
+
+.hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* FEATURES SECTION */
+.features {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: white;
+    padding: 35px 5%;
+    gap: 15px;
+}
+
+.feature {
+    text-align: center;
+    padding: 12px;
+    border-right: 1px solid #e2eaf0;
+}
+
+.feature:last-child {
+    border-right: none;
+}
+
+.feature span {
+    font-size: 32px;
+    color: #087dbb;
+}
+
+.feature h3 {
+    font-size: 12px;
+    margin: 12px 0;
+    color: #173e5a;
+}
+
+.feature p {
+    font-size: 11px;
+    color: #657786;
+    line-height: 1.6;
+}
+
+
+/* STATISTICS SECTION */
+.statistics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) 1.5fr;
+    align-items: center;
+    background: white;
+    margin: 15px 4%;
+    padding: 25px 18px;
+    border-radius: 18px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    gap: 12px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border-right: 1px solid #e2eaf0;
+    padding: 10px;
+    text-align: center;
+}
+
+.stat-icon {
+    font-size: 30px;
+    color: #087dbb;
+}
+
+.stat h2 {
+    color: #087dbb;
+    font-family: Georgia, serif;
+    font-size: 25px;
+}
+
+.stat p {
+    color: #657786;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.commitment {
+    text-align: center;
+    padding: 10px;
+}
+
+.commitment h3 {
+    color: #173e5a;
+    font-size: 16px;
+    margin: 4px;
+}
+
+.commitment p {
+    color: #657786;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+
+/* APPOINTMENT SECTION */
+.appointment {
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.appointment h2 {
+    font-family: Georgia, serif;
+    color: #173e5a;
+    margin-bottom: 12px;
+}
+
+.appointment p {
+    color: #657786;
+    margin-bottom: 22px;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 900px) {
+    .navbar {
+        flex-wrap: wrap;
+    }
+
+    .navbar nav {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .hero {
+        flex-direction: column;
+    }
+
+    .hero-content,
+    .hero-image {
+        width: 100%;
+    }
+
+    .features,
+    .statistics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .features,
+    .statistics {
+        grid-template-columns: 1fr;
+    }
+
+    .feature,
+    .stat {
+        border-right: none;
+        border-bottom: 1px solid #e2eaf0;
+        padding: 18px;
+    }
+
+    .hero-image {
+        height: 300px;
+    }
+}
+
+
+
+/* FOOTER SECTION */
+.footer {
+    background: #102f49;
+    color: white;
+    padding: 50px 5% 0;
+    margin-top: 30px;
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.3fr;
+    gap: 35px;
+    padding-bottom: 35px;
+}
+
+.footer-about h2 {
+    color: white;
+    font-family: Georgia, serif;
+    letter-spacing: 2px;
+    font-size: 23px;
+}
+
+.footer-about > p:first-of-type {
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin: 5px 0 18px;
+}
+
+.footer-about > p:last-of-type {
+    color: #c6d6e2;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.footer h3 {
+    color: #70c5eb;
+    font-size: 16px;
+    margin-bottom: 18px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.footer-links a {
+    color: #d1dce5;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.footer-links a:hover {
+    color: white;
+}
+
+.footer-contact p {
+    color: #d1dce5;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.footer-bottom {
+    border-top: 1px solid #36536a;
+    text-align: center;
+    padding: 20px 10px;
+}
+
+.footer-bottom p {
+    color: #c6d6e2;
+    font-size: 12px;
+}
+
+/* FOOTER RESPONSIVENESS */
+@media (max-width: 900px) {
+    .footer-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .footer-container {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+}
+
+
+
+/* PATIENT REGISTRATION PAGE */
+
+.registration-page {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: #eef5fb;
+    color: #243447;
+}
+
+.registration-container {
+    width: 100%;
+    min-height: 100vh;
+    padding: 35px 15px;
+    box-sizing: border-box;
+}
+
+.registration-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.registration-header h1 {
+    color: #0878c9;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.registration-header p {
+    font-size: 23px;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.registration-header span {
+    color: #667788;
+    font-size: 14px;
+}
+
+.registration-card {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 35px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0, 50, 100, 0.10);
+    box-sizing: border-box;
+}
+
+.registration-card h2 {
+    color: #075b9b;
+    margin: 0 0 8px;
+    font-size: 24px;
+}
+
+.form-description {
+    color: #778899;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.registration-form {
+    width: 100%;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+    flex: 1;
+}
+
+.form-row {
+    display: flex;
+    gap: 18px;
+}
+
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd8e3;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #0878c9;
+    box-shadow: 0 0 4px rgba(8, 120, 201, 0.2);
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.registration-submit {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    margin-top: 12px;
+    background: #0878c9;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    text-align: center;
+    text-decoration: none;
+}
+
+.registration-submit:hover {
+    background: #075b9b;
+}
+
+.back-home {
+    display: block;
+    text-align: center;
+    margin-top: 22px;
+    color: #0878c9;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.back-home:hover {
+    text-decoration: underline;
+}
+
+.registration-footer {
+    text-align: center;
+    color: #778899;
+    font-size: 13px;
+    margin-top: 25px;
+}
+
+@media (max-width: 600px) {
+    .registration-card {
+        padding: 22px;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .registration-header h1 {
+        font-size: 27px;
+    }
+}
+
+
+/* SUCCESS AND ERROR MESSAGES */
+
+.alert-message {
+    padding: 14px;
+    margin-bottom: 22px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.alert-message.success {
+    background: #e6f7ed;
+    color: #187a40;
+    border: 1px solid #a8e5bd;
+}
+
+.alert-message.error {
+    background: #fdeaea;
+    color: #c62828;
+    border: 1px solid #f5b5b5;
+}
+
+
+/* PATIENT DASHBOARD */
+
+.dashboard-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+ {
+    padding: 18px;
+    background: #f0f7fc;
+    border-left: 4px solid #0878c9;
+    border-radius: 8px;
+}
+.dashboard-item h3 {
+    color: #075b9b;
+    margin: 0 0 8px;
+}
+
+.dashboard-item p {
+    color: #667788;
+    margin: 0 0 10px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.dashboard-logout {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+
+/* PATIENT PROFILE */
+
+.profile-details {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+.profile-item {
+    padding: 15px 18px;
+    background: #f0f7fc;
+    border-left: 4px solid #0878c9;
+    border-radius: 7px;
+}
+
+.profile-item label {
+    display: block;
+    color: #075b9b;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.profile-item p {
+    color: #334455;
+    font-size: 15px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* DASHBOARD CLICKABLE LINKS */
+
+.dashboard-link {
+    text-decoration: none;
+    display: block;
+}
+
+.dashboard-link .dashboard-item {
+    transition: 0.3s;
+}
+
+.dashboard-link:hover .dashboard-item {
+    background: #e1f0fb;
+    transform: translateY(-2px);
+}
+
+/* DELETE MEDICAL RECORD BUTTON */
+
+.delete-button {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-top: 10px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.delete-button:hover {
+    background: #b02a37;
+}
+

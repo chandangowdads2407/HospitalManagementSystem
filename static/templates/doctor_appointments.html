@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Appointments - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>My Appointments</h1>
+
+        <p>View appointments assigned to you.</p>
+
+        {% if appointments %}
+
+            {% for appointment in appointments %}
+
+                <div class="dashboard-item">
+
+                    <h3>Appointment #{{ appointment.appointment_id }}</h3>
+
+                    <p>
+                        <strong>Patient Name:</strong>
+                        {{ appointment.patient_name }}
+                    </p>
+
+                    <p>
+                        <strong>Phone Number:</strong>
+                        {{ appointment.phone_number }}
+                    </p>
+
+                    <p>
+                        <strong>Appointment Date:</strong>
+                        {{ appointment.appointment_date.strftime('%d-%m-%Y') }}
+                    </p>
+
+                    <p>
+                        <strong>Appointment Time:</strong>
+                        {{ appointment.appointment_time }}
+                    </p>
+
+                    <p>
+                        <strong>Reason:</strong>
+                        {{ appointment.reason or 'Not provided' }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ appointment.status }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="dashboard-item">
+                <h3>No Appointments Found</h3>
+                <p>You currently have no assigned appointments.</p>
+            </div>
+
+        {% endif %}
+
+        <br>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Back to Doctor Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

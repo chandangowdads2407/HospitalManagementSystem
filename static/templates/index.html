@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Carewell Hospital</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <div class="logo">
+            <span>✚</span>
+            <div>
+                <h2>CAREWELL</h2>
+                <p>H O S P I T A L</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/" class="active">Home</a>
+            <a href="#about">About Us</a>
+            <a href="#services">Services</a>
+            <a href="#specialties">Specialties</a>
+            <a href="#patients">Patients & Visitors</a>
+            <a href="{{ url_for('doctor_login') }}">Doctors</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <div class="nav-actions">
+
+    
+<div class="nav-actions">
+
+    <a href="/login" class="nav-button">
+        Patient Login
+    </a>
+    <a href="{{ url_for('doctor_login') }}" class="nav-button">
+    Doctor Login
+</a>
+
+    <a href="/register" class="register-button">
+        Patient Registration
+    </a>
+
+    
+<a href="{{ url_for('book_appointment') }}" class="primary-button">Book Appointment</a>
+</div>
+
+
+</div>
+
+            </header>
+
+
+    <!-- Hero Section -->
+    <section class="hero" id="about">
+
+        <div class="hero-content">
+
+            <h4>EXPERT CARE. EVERY TIME.</h4>
+
+            <h1>
+                Compassionate Care.<br>
+                Better Every Day.
+            </h1>
+
+            <div class="line"></div>
+
+            <p>
+                Advanced technology. Expert doctors. Personalized care.
+                Here for you and your family, every step of the way.
+            </p>
+
+            <a href="{{ url_for('book_appointment') }}" class="primary-button">Book Appointment</a>
+
+        </div>
+
+        <div class="hero-image">
+            <img src="{{ url_for('static', filename='doctor.jpg') }}"
+                 alt="Hospital doctor">
+        </div>
+
+    </section>
+
+
+    <!-- Why Choose Us -->
+    <section class="features" id="services">
+
+        <div class="feature">
+            <span>♡</span>
+            <h3>PATIENT FIRST</h3>
+            <p>Your health and well-being come first.</p>
+        </div>
+
+        <div class="feature">
+            <span>♧</span>
+            <h3>EXPERT TEAM</h3>
+            <p>Highly qualified doctors and medical staff.</p>
+        </div>
+
+        <div class="feature">
+            <span>✚</span>
+            <h3>ADVANCED CARE</h3>
+            <p>Modern technology and medical facilities.</p>
+        </div>
+
+        <div class="feature">
+            <span>♡</span>
+            <h3>24/7 SUPPORT</h3>
+            <p>Round-the-clock care when you need it most.</p>
+        </div>
+
+    </section>
+
+
+    <!-- Hospital Statistics -->
+    
+<section class="statistics" id="patients">
+
+    <div class="stat">
+        <span class="stat-icon">♡</span>
+        <div>
+            <h2>50,000+</h2>
+            <p>Patients</p>
+        </div>
+    </div>
+
+    <div class="stat">
+        <span class="stat-icon">♙</span>
+        <div>
+            <h2>250+</h2>
+            <p>Expert Doctors</p>
+        </div>
+    </div>
+
+    <div class="stat">
+        <span class="stat-icon">♜</span>
+        <div>
+            <h2>20+</h2>
+            <p>Departments</p>
+        </div>
+    </div>
+
+    <div class="stat">
+        <span class="stat-icon">♙</span>
+        <div>
+            <h2>15+</h2>
+            <p>Years of Excellence</p>
+        </div>
+    </div>
+
+    <div class="commitment">
+        <h3>Your health.</h3>
+        <h3>Our commitment.</h3>
+        <p>Together, for a healthier tomorrow.</p>
+    </div>
+
+</section>
+
+
+    <!-- Appointment Section -->
+    <section class="appointment" id="appointment">
+
+        <h2>Your Health. Our Commitment.</h2>
+
+        <p>Together, for a healthier tomorrow.</p>
+
+        <a href="#contact" class="primary-button">
+            Get Started →
+        </a>
+
+    </section>
+
+<!-- FOOTER SECTION -->
+<footer class="footer" id="contact">
+
+    <div class="footer-container">
+
+        <div class="footer-about">
+            <h2>✚ CAREWELL</h2>
+            <p>H O S P I T A L</p>
+            <p>
+                Providing compassionate care, advanced
+                treatment and better healthcare for everyone.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <h3>Quick Links</h3>
+            <a href="/">Home</a>
+            <a href="#about">About Us</a>
+            <a href="#services">Services</a>
+            <a href="#patients">Patients & Visitors</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>Our Services</h3>
+            <a href="#services">Patient Care</a>
+            <a href="#services">Doctor Management</a>
+            <a href="#appointment">Appointment Booking</a>
+            <a href="#services">Medical Records</a>
+        </div>
+
+        <div class="footer-contact">
+            <h3>Contact Us</h3>
+            <p>📍 Bengaluru, Karnataka</p>
+            <p>📞 +91 XXXXX XXXXX</p>
+            <p>✉️ info@carewellhospital.com</p>
+            <p>🕒 24/7 Emergency Support</p>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 Carewell Hospital. All Rights Reserved.</p>
+    </div>
+
+</footer>
+
+
+</body>
+</html>

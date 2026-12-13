@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Medical Record - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="registration-page">
+
+    <div class="registration-container">
+
+        <div class="registration-header">
+            <h1>Carewell Hospital</h1>
+            <p>Edit Medical Record</p>
+            <span>Update the patient's medical information.</span>
+        </div>
+
+        <div class="registration-card">
+
+            <h2>{{ record.patient_name }}</h2>
+
+            <p class="form-description">
+                Medical Record #{{ record.record_id }}
+            </p>
+
+            <form method="POST">
+
+                <div class="form-group">
+                    <label>Record Date</label>
+                    <input
+                        type="date"
+                        name="record_date"
+                        value="{{ record.record_date }}"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label>Diagnosis</label>
+                    <input
+                        type="text"
+                        name="diagnosis"
+                        value="{{ record.diagnosis }}"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label>Prescription</label>
+                    <textarea
+                        name="prescription"
+                        rows="4">{{ record.prescription or '' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Doctor's Notes</label>
+                    <textarea
+                        name="notes"
+                        rows="4">{{ record.notes or '' }}</textarea>
+                </div>
+
+                <button type="submit" class="registration-submit">
+                    Update Medical Record
+                </button>
+
+            </form>
+
+            <a href="{{ url_for('doctor_patient_records', patient_id=record.patient_id) }}">
+                Back to Patient Records
+            </a>
+
+        </div>
+
+        <p class="registration-footer">
+            © 2026 Carewell Hospital. All Rights Reserved.
+        </p>
+
+    </div>
+
+</body>
+</html>

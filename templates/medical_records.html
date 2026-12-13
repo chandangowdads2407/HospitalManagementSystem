@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Medical Records - Carewell Hospital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>My Medical Records</h1>
+        <p>View your medical history, diagnosis and prescriptions.</p>
+
+        {% if records %}
+
+            {% for record in records %}
+
+                <div class="dashboard-item">
+
+                    <h3>Medical Record #{{ record.record_id }}</h3>
+
+                    <p>
+                        <strong>Doctor:</strong>
+                        {{ record.doctor_name }}
+                    </p>
+
+                    <p>
+                        <strong>Record Date:</strong>
+                        {{ record.record_date.strftime('%d-%m-%Y') }}
+                    </p>
+
+                    <p>
+                        <strong>Diagnosis:</strong>
+                        {{ record.diagnosis }}
+                    </p>
+
+                    <p>
+                        <strong>Prescription:</strong>
+                        {{ record.prescription or 'Not available' }}
+                    </p>
+
+                    <p>
+                        <strong>Doctor's Notes:</strong>
+                        {{ record.notes or 'No additional notes' }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="dashboard-item">
+                <h3>No Medical Records Found</h3>
+                <p>Your medical records will appear here when available.</p>
+            </div>
+
+        {% endif %}
+
+        <br>
+
+        <a href="{{ url_for('patient_dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="registration-page">
+
+    <div class="registration-container">
+
+        <div class="registration-header">
+            <h1>Carewell Hospital</h1>
+            <p>My Profile</p>
+            <span>Your personal healthcare information.</span>
+        </div>
+
+        <div class="registration-card">
+
+            <h2>Patient Information</h2>
+
+            <p class="form-description">
+                Your registered personal details are displayed below.
+            </p>
+
+            <div class="profile-details">
+
+                <div class="profile-item">
+                    <label>Patient ID</label>
+                    <p>{{ patient.patient_id }}</p>
+                </div>
+
+                <div class="profile-item">
+                    <label>Full Name</label>
+                    <p>{{ patient.patient_name }}</p>
+                </div>
+
+                <div class="profile-item">
+                    <label>Date of Birth</label>
+                    <p>{{ patient.date_of_birth }}</p>
+                </div>
+
+                <div class="profile-item">
+                    <label>Gender</label>
+                    <p>{{ patient.gender }}</p>
+                </div>
+
+                <div class="profile-item">
+                    <label>Phone Number</label>
+                    <p>{{ patient.phone_number }}</p>
+                </div>
+
+                <div class="profile-item">
+                    <label>Email Address</label>
+                    <p>{{ patient.email or 'Not provided' }}</p>
+                </div>
+
+                <div class="profile-item">
+                    <label>Address</label>
+                    <p>{{ patient.address or 'Not provided' }}</p>
+                </div>
+
+            </div>
+
+            <a href="/patient-dashboard" class="back-home">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+        <p class="registration-footer">
+            © 2026 Carewell Hospital. All Rights Reserved.
+        </p>
+
+    </div>
+
+</body>
+</html>

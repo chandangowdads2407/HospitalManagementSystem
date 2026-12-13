@@ -1,0 +1,788 @@
+
+from flask import Flask, render_template, request, redirect, url_for, flash , session , jsonify
+import mysql.connector
+from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import date
+
+app = Flask(__name__)
+app.secret_key = "carewell_secret_key"
+
+db = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="Chandu@2407",
+    database="hospital_management"
+)
+if db.is_connected():
+    print("Successfully connected to Hospital Management Database!")
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+
+    if request.method == "POST":
+
+        patient_name = request.form["patient_name"]
+        date_of_birth = request.form["date_of_birth"]
+        gender = request.form["gender"]
+        phone_number = request.form["phone_number"]
+        email = request.form.get("email") or None
+        address = request.form.get("address") or None
+
+        password = request.form["password"]
+        confirm_password = request.form["confirm_password"]
+
+        if password != confirm_password:
+            flash("Passwords do not match!", "error")
+            return redirect(url_for("register"))
+
+        password_hash = generate_password_hash(password)
+
+        cursor = db.cursor()
+
+        query = """
+            INSERT INTO Patients
+            (patient_name, date_of_birth, gender, phone_number,
+             email, address, password_hash)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """
+
+        values = (
+            patient_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email,
+            address,
+            password_hash
+        )
+
+        try:
+            cursor.execute(query, values)
+            db.commit()
+
+            flash("Patient Registered Successfully!", "success")
+
+        except mysql.connector.IntegrityError:
+            db.rollback()
+            flash("Phone number or email already exists!", "error")
+
+        finally:
+            cursor.close()
+
+        return redirect(url_for("register"))
+
+    return render_template("register.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+
+        phone_number = request.form["phone_number"]
+        password = request.form["password"]
+
+        cursor = db.cursor(dictionary=True)
+
+        query = """
+            SELECT patient_id, patient_name, phone_number, password_hash
+            FROM Patients
+            WHERE phone_number = %s
+        """
+
+        cursor.execute(query, (phone_number,))
+        patient = cursor.fetchone()
+        cursor.close()
+
+        if patient and patient["password_hash"] and check_password_hash(
+            patient["password_hash"], password
+        ):
+
+            session["patient_id"] = patient["patient_id"]
+            session["patient_name"] = patient["patient_name"]
+
+            flash("Login successful!", "success")
+            return redirect(url_for("patient_dashboard"))
+
+        else:
+            flash("Invalid phone number or password!", "error")
+            return redirect(url_for("login"))
+
+    return render_template("login.html")
+
+
+@app.route("/doctor-login", methods=["GET", "POST"])
+def doctor_login():
+
+    if request.method == "POST":
+
+        phone_number = request.form["phone_number"]
+        password = request.form["password"]
+
+        cursor = db.cursor(dictionary=True)
+
+        query = """
+            SELECT *
+            FROM Doctors
+            WHERE phone_number = %s
+        """
+
+        cursor.execute(query, (phone_number,))
+        doctor = cursor.fetchone()
+        cursor.close()
+
+        if doctor and doctor["password_hash"] and check_password_hash(
+            doctor["password_hash"], password
+        ):
+
+            session.clear()
+            session["doctor_id"] = doctor["doctor_id"]
+            session["doctor_name"] = doctor["doctor_name"]
+
+            return redirect(url_for("doctor_dashboard"))
+
+        else:
+            flash("Invalid phone number or password!", "error")
+            return redirect(url_for("doctor_login"))
+
+    return render_template("doctor_login.html")
+
+
+@app.route("/doctor-appointments")
+def doctor_appointments():
+
+    if "doctor_id" not in session:
+        flash("Please login as a doctor first!", "error")
+        return redirect(url_for("doctor_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            a.appointment_id,
+            p.patient_name,
+            p.phone_number,
+            a.appointment_date,
+            a.appointment_time,
+            a.reason,
+            a.status
+        FROM Appointments a
+        INNER JOIN Patients p
+            ON a.patient_id = p.patient_id
+        WHERE a.doctor_id = %s
+        ORDER BY a.appointment_date DESC,
+                 a.appointment_time DESC
+    """
+
+    cursor.execute(query, (session["doctor_id"],))
+    appointments = cursor.fetchall()
+    print("Logged-in Doctor ID:", session["doctor_id"])
+    print("Appointments fetched:", appointments)
+    print("Total appointments:", len(appointments))
+    cursor.close()
+
+    return render_template(
+        "doctor_appointments.html",
+        appointments=appointments
+    )
+
+
+@app.route("/doctor-dashboard")
+def doctor_dashboard():
+
+    if "doctor_id" not in session:
+        flash("Please login as a doctor first!", "error")
+        return redirect(url_for("doctor_login"))
+
+    return render_template(
+        "doctor_dashboard.html",
+        doctor_name=session["doctor_name"]
+    )
+
+@app.route("/doctor-profile")
+def doctor_profile():
+
+    if "doctor_id" not in session:
+        flash("Please login as a doctor first!", "error")
+        return redirect(url_for("doctor_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            d.doctor_id,
+            d.doctor_name,
+            d.specialization,
+            d.phone_number,
+            d.email,
+            dep.department_name
+        FROM Doctors d
+        INNER JOIN Departments dep
+            ON d.department_id = dep.department_id
+        WHERE d.doctor_id = %s
+    """
+
+    cursor.execute(query, (session["doctor_id"],))
+    doctor = cursor.fetchone()
+    cursor.close()
+
+    return render_template(
+        "doctor_profile.html",
+        doctor=doctor
+    )
+
+
+@app.route("/patient-dashboard")
+def patient_dashboard():
+
+    if "patient_id" not in session:
+        flash("Please login first!", "error")
+        return redirect(url_for("login"))
+
+    return render_template(
+        "patient_dashboard.html",
+        patient_name=session["patient_name"]
+    )
+
+
+
+@app.route("/appointments", methods=["GET", "POST"])
+def book_appointment():
+
+    if "patient_id" not in session:
+        flash("Please login first!", "error")
+        return redirect(url_for("login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    if request.method == "POST":
+
+        department_id = request.form["department_id"]
+        doctor_id = request.form["doctor_id"]
+        appointment_date = request.form["appointment_date"]
+        appointment_time = request.form["appointment_time"]
+        reason = request.form.get("reason") or None
+
+        # Check appointment date
+        selected_date = date.fromisoformat(appointment_date)
+
+        if selected_date < date.today():
+            flash("Please select a valid future date!", "error")
+            cursor.close()
+            return redirect(url_for("book_appointment"))
+
+        # Verify that the selected doctor belongs to the department
+        cursor.execute(
+            """
+            SELECT doctor_id
+            FROM Doctors
+            WHERE doctor_id = %s AND department_id = %s
+            """,
+            (doctor_id, department_id)
+        )
+
+        doctor = cursor.fetchone()
+
+        if doctor is None:
+            flash("Invalid doctor selection!", "error")
+            cursor.close()
+            return redirect(url_for("book_appointment"))
+
+        # Save appointment
+        query = """
+            INSERT INTO Appointments
+            (patient_id, doctor_id, appointment_date,
+             appointment_time, reason)
+            VALUES (%s, %s, %s, %s, %s)
+        """
+
+        values = (
+            session["patient_id"],
+            doctor_id,
+            appointment_date,
+            appointment_time,
+            reason
+        )
+
+        cursor.execute(query, values)
+        db.commit()
+        cursor.close()
+
+        flash("Appointment booked successfully!", "success")
+        return redirect(url_for("patient_dashboard"))
+    query = """
+        SELECT department_id, department_name
+        FROM Departments
+        ORDER BY department_name
+    """
+
+    cursor.execute(query)
+    departments = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "book_appointment.html",
+        departments=departments
+    )
+
+
+@app.route("/get-doctors/<int:department_id>")
+def get_doctors(department_id):
+
+    if "patient_id" not in session:
+        return jsonify([]), 401
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT doctor_id, doctor_name, specialization
+        FROM Doctors
+        WHERE department_id = %s
+        ORDER BY doctor_name
+    """
+
+    cursor.execute(query, (department_id,))
+    doctors = cursor.fetchall()
+    cursor.close()
+
+    return jsonify(doctors)
+
+
+@app.route("/my-profile")
+def my_profile():
+
+    if "patient_id" not in session:
+        flash("Please login first!", "error")
+        return redirect(url_for("login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT patient_id, patient_name, date_of_birth,
+               gender, phone_number, email, address
+        FROM Patients
+        WHERE patient_id = %s
+    """
+
+    cursor.execute(query, (session["patient_id"],))
+    patient = cursor.fetchone()
+    cursor.close()
+
+    if patient is None:
+        session.clear()
+        flash("Patient record not found. Please login again!", "error")
+        return redirect(url_for("login"))
+
+    return render_template(
+        "my_profile.html",
+        patient=patient
+    )
+
+@app.route("/medical-records")
+def medical_records():
+
+    if "patient_id" not in session:
+        flash("Please login first!", "error")
+        return redirect(url_for("login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            m.record_id,
+            d.doctor_name,
+            m.record_date,
+            m.diagnosis,
+            m.prescription,
+            m.notes
+        FROM MedicalRecords m
+        INNER JOIN Doctors d
+            ON m.doctor_id = d.doctor_id
+        WHERE m.patient_id = %s
+        ORDER BY m.record_date DESC
+    """
+
+    cursor.execute(query, (session["patient_id"],))
+    records = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "medical_records.html",
+        records=records
+    )
+
+@app.route("/my-appointments")
+def my_appointments():
+
+    if "patient_id" not in session:
+        flash("Please login first!", "error")
+        return redirect(url_for("login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            a.appointment_id,
+            d.doctor_name,
+            dep.department_name,
+            a.appointment_date,
+            a.appointment_time,
+            a.reason,
+            a.status
+        FROM Appointments a
+        INNER JOIN Doctors d
+            ON a.doctor_id = d.doctor_id
+        INNER JOIN Departments dep
+            ON d.department_id = dep.department_id
+        WHERE a.patient_id = %s
+        ORDER BY a.appointment_date DESC,
+                 a.appointment_time DESC
+    """
+
+    cursor.execute(query, (session["patient_id"],))
+    appointments = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "my_appointments.html",
+        appointments=appointments
+    )
+
+
+@app.route("/doctor-patients")
+def doctor_patients():
+
+    if "doctor_id" not in session:
+        flash("Please login as a doctor first!", "error")
+        return redirect(url_for("doctor_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT DISTINCT
+            p.patient_id,
+            p.patient_name,
+            p.phone_number
+        FROM Patients p
+        INNER JOIN Appointments a
+            ON p.patient_id = a.patient_id
+        WHERE a.doctor_id = %s
+        ORDER BY p.patient_name
+    """
+
+    cursor.execute(query, (session["doctor_id"],))
+    patients = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "doctor_patients.html",
+        patients=patients
+    )
+
+
+@app.route("/doctor-patient-records/<int:patient_id>")
+def doctor_patient_records(patient_id):
+
+    if "doctor_id" not in session:
+        flash("Please login as a doctor first!", "error")
+        return redirect(url_for("doctor_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    # Verify that this patient has an appointment with this doctor
+    cursor.execute(
+        """
+        SELECT patient_id, patient_name
+        FROM Patients
+        WHERE patient_id = %s
+        AND EXISTS (
+            SELECT 1
+            FROM Appointments
+            WHERE Appointments.patient_id = Patients.patient_id
+            AND Appointments.doctor_id = %s
+        )
+        """,
+        (patient_id, session["doctor_id"])
+    )
+
+    patient = cursor.fetchone()
+
+    if not patient:
+        cursor.close()
+        flash("Patient not found or not assigned to you!", "error")
+        return redirect(url_for("doctor_patients"))
+
+    # Fetch the patient's medical records
+    cursor.execute(
+        """
+        SELECT
+            record_id,
+            record_date,
+            diagnosis,
+            prescription,
+            notes
+        FROM MedicalRecords
+        WHERE patient_id = %s
+        AND doctor_id = %s
+        ORDER BY record_date DESC
+        """,
+        (patient_id, session["doctor_id"])
+    )
+
+    records = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "doctor_patient_records.html",
+        patient=patient,
+        records=records
+    )
+
+
+@app.route("/add-medical-record/<int:patient_id>", methods=["GET", "POST"])
+def add_medical_record(patient_id):
+
+    if "doctor_id" not in session:
+        flash("Please login as a doctor first!", "error")
+        return redirect(url_for("doctor_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    # Verify patient assignment
+    cursor.execute(
+        """
+        SELECT patient_id, patient_name
+        FROM Patients
+        WHERE patient_id = %s
+        AND EXISTS (
+            SELECT 1
+            FROM Appointments
+            WHERE Appointments.patient_id = Patients.patient_id
+            AND Appointments.doctor_id = %s
+        )
+        """,
+        (patient_id, session["doctor_id"])
+    )
+
+    patient = cursor.fetchone()
+
+    if not patient:
+        cursor.close()
+        flash("Patient not found or not assigned to you!", "error")
+        return redirect(url_for("doctor_patients"))
+
+    if request.method == "POST":
+
+        record_date = request.form["record_date"]
+        diagnosis = request.form["diagnosis"]
+        prescription = request.form["prescription"]
+        notes = request.form["notes"]
+
+        cursor.execute(
+            """
+            INSERT INTO MedicalRecords
+            (patient_id, doctor_id, record_date, diagnosis, prescription, notes)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (
+                patient_id,
+                session["doctor_id"],
+                record_date,
+                diagnosis,
+                prescription,
+                notes
+            )
+        )
+
+        db.commit()
+        cursor.close()
+
+        flash("Medical record added successfully!", "success")
+
+        return redirect(
+            url_for(
+                "doctor_patient_records",
+                patient_id=patient_id
+            )
+        )
+
+    cursor.close()
+
+    return render_template(
+        "add_medical_record.html",
+        patient=patient
+    )
+
+
+@app.route("/edit-medical-record/<int:record_id>", methods=["GET", "POST"])
+def edit_medical_record(record_id):
+
+    if "doctor_id" not in session:
+        flash("Please login as a doctor first!", "error")
+        return redirect(url_for("doctor_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    # Verify that this record belongs to the logged-in doctor
+    # and that the patient has an appointment with the doctor.
+    query = """
+        SELECT
+            m.record_id,
+            m.patient_id,
+            m.record_date,
+            m.diagnosis,
+            m.prescription,
+            m.notes,
+            p.patient_name
+        FROM MedicalRecords m
+        INNER JOIN Patients p
+            ON m.patient_id = p.patient_id
+        WHERE m.record_id = %s
+        AND m.doctor_id = %s
+        AND EXISTS (
+            SELECT 1
+            FROM Appointments a
+            WHERE a.patient_id = m.patient_id
+            AND a.doctor_id = %s
+        )
+    """
+
+    cursor.execute(
+        query,
+        (record_id, session["doctor_id"], session["doctor_id"])
+    )
+
+    record = cursor.fetchone()
+
+    if not record:
+        cursor.close()
+        flash("Medical record not found or access denied!", "error")
+        return redirect(url_for("doctor_patients"))
+
+    if request.method == "POST":
+
+        record_date = request.form["record_date"]
+        diagnosis = request.form["diagnosis"]
+        prescription = request.form["prescription"]
+        notes = request.form["notes"]
+
+        update_query = """
+            UPDATE MedicalRecords
+            SET record_date = %s,
+                diagnosis = %s,
+                prescription = %s,
+                notes = %s
+            WHERE record_id = %s
+            AND doctor_id = %s
+        """
+
+        cursor.execute(
+            update_query,
+            (
+                record_date,
+                diagnosis,
+                prescription,
+                notes,
+                record_id,
+                session["doctor_id"]
+            )
+        )
+
+        db.commit()
+        patient_id = record["patient_id"]
+        cursor.close()
+
+        flash("Medical record updated successfully!", "success")
+
+        return redirect(
+            url_for(
+                "doctor_patient_records",
+                patient_id=patient_id
+            )
+        )
+
+    cursor.close()
+
+    return render_template(
+        "edit_medical_record.html",
+        record=record
+    )
+
+
+@app.route("/delete-medical-record/<int:record_id>", methods=["POST"])
+def delete_medical_record(record_id):
+
+    if "doctor_id" not in session:
+        flash("Please login as a doctor first!", "error")
+        return redirect(url_for("doctor_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT patient_id
+        FROM MedicalRecords
+        WHERE record_id = %s
+        AND doctor_id = %s
+        AND EXISTS (
+            SELECT 1
+            FROM Appointments
+            WHERE Appointments.patient_id = MedicalRecords.patient_id
+            AND Appointments.doctor_id = %s
+        )
+    """
+
+    cursor.execute(query, (
+        record_id,
+        session["doctor_id"],
+        session["doctor_id"]
+    ))
+
+    record = cursor.fetchone()
+
+    if not record:
+        cursor.close()
+        flash("Medical record not found or access denied!", "error")
+        return redirect(url_for("doctor_dashboard"))
+
+    patient_id = record["patient_id"]
+
+    delete_query = """
+        DELETE FROM MedicalRecords
+        WHERE record_id = %s
+        AND doctor_id = %s
+    """
+
+    cursor.execute(delete_query, (
+        record_id,
+        session["doctor_id"]
+    ))
+
+    db.commit()
+    cursor.close()
+
+    flash("Medical record deleted successfully!", "success")
+
+    return redirect(
+        url_for("doctor_patient_records", patient_id=patient_id)
+    )
+
+
+@app.route("/logout")
+def logout():
+
+    session.clear()
+
+    flash("You have been logged out successfully!", "success")
+
+    return redirect(url_for("login"))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

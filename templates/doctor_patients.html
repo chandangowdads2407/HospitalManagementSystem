@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Patients - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>My Patients</h1>
+
+        <p>View patients who have appointments assigned to you.</p>
+
+        {% if patients %}
+
+            {% for patient in patients %}
+
+                <a href="{{ url_for('doctor_patient_records', patient_id=patient.patient_id) }}"
+   class="dashboard-link">
+
+    <div class="dashboard-item">
+
+        <h3>{{ patient.patient_name }}</h3>
+
+        <p>
+            <strong>Patient ID:</strong>
+            {{ patient.patient_id }}
+        </p>
+
+        <p>
+            <strong>Phone Number:</strong>
+            {{ patient.phone_number }}
+        </p>
+
+        <p>Click to view medical records.</p>
+
+    </div>
+
+</a>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="dashboard-item">
+                <h3>No Patients Found</h3>
+                <p>No patients are currently assigned to you.</p>
+            </div>
+
+        {% endif %}
+
+        <br>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Back to Doctor Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>
