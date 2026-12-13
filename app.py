@@ -331,7 +331,44 @@ def receptionist_patient_details(patient_id):
         "receptionist_patient_details.html",
         patient=patient
     )
-  
+
+@app.route("/receptionist-appointments")
+def receptionist_appointments():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            a.appointment_id,
+            p.patient_name,
+            d.doctor_name,
+            a.appointment_date,
+            a.appointment_time,
+            a.reason,
+            a.status
+        FROM Appointments a
+        JOIN Patients p
+            ON a.patient_id = p.patient_id
+        JOIN Doctors d
+            ON a.doctor_id = d.doctor_id
+        ORDER BY a.appointment_date DESC,
+                 a.appointment_time DESC
+    """
+
+    cursor.execute(query)
+    appointments = cursor.fetchall()
+
+    cursor.close()
+
+    return render_template(
+        "receptionist_appointments.html",
+        appointments=appointments
+    )
+
 @app.route("/doctor-appointments")
 def doctor_appointments():
 
@@ -570,10 +607,110 @@ def book_appointment():
     )
 
 
+@app.route("/receptionist-book-appointment", methods=["GET", "POST"])
+def receptionist_book_appointment():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    if request.method == "POST":
+
+        patient_id = request.form["patient_id"]
+        department_id = request.form["department_id"]
+        doctor_id = request.form["doctor_id"]
+        appointment_date = request.form["appointment_date"]
+        appointment_time = request.form["appointment_time"]
+        reason = request.form.get("reason") or None
+
+        selected_date = date.fromisoformat(appointment_date)
+
+        if selected_date < date.today():
+            flash("Please select a valid future date!", "error")
+            cursor.close()
+            return redirect(url_for("receptionist_book_appointment"))
+
+        cursor.execute(
+            """
+            SELECT patient_id
+            FROM Patients
+            WHERE patient_id = %s
+            """,
+            (patient_id,)
+        )
+
+        patient = cursor.fetchone()
+
+        cursor.execute(
+            """
+            SELECT doctor_id
+            FROM Doctors
+            WHERE doctor_id = %s AND department_id = %s
+            """,
+            (doctor_id, department_id)
+        )
+
+        doctor = cursor.fetchone()
+
+        if not patient or not doctor:
+            flash("Invalid patient or doctor selection!", "error")
+            cursor.close()
+            return redirect(url_for("receptionist_book_appointment"))
+
+        query = """
+            INSERT INTO Appointments
+            (patient_id, doctor_id, appointment_date,
+             appointment_time, reason)
+            VALUES (%s, %s, %s, %s, %s)
+        """
+
+        values = (
+            patient_id,
+            doctor_id,
+            appointment_date,
+            appointment_time,
+            reason
+        )
+
+        cursor.execute(query, values)
+        db.commit()
+        cursor.close()
+
+        flash("Appointment booked successfully!", "success")
+        return redirect(url_for("receptionist_appointments"))
+
+    cursor.execute(
+        """
+        SELECT patient_id, patient_name
+        FROM Patients
+        ORDER BY patient_name
+        """
+    )
+    patients = cursor.fetchall()
+
+    cursor.execute(
+        """
+        SELECT department_id, department_name
+        FROM Departments
+        ORDER BY department_name
+        """
+    )
+    departments = cursor.fetchall()
+
+    cursor.close()
+
+    return render_template(
+        "receptionist_book_appointment.html",
+        patients=patients,
+        departments=departments
+    )
+
 @app.route("/get-doctors/<int:department_id>")
 def get_doctors(department_id):
 
-    if "patient_id" not in session:
+    if "patient_id" not in session and "receptionist_id" not in session:
         return jsonify([]), 401
 
     cursor = db.cursor(dictionary=True)

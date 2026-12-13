@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Carewell Hospital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="registration-card">
+
+        <h1>Book New Appointment</h1>
+        <p>Register an appointment for a patient.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST">
+
+            <label>Select Patient</label>
+            <select name="patient_id" required>
+                <option value="">Choose Patient</option>
+                {% for patient in patients %}
+                <option value="{{ patient.patient_id }}">
+                    {{ patient.patient_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>Select Department</label>
+            <select name="department_id" required>
+                <option value="">Choose Department</option>
+                {% for department in departments %}
+                <option value="{{ department.department_id }}">
+                    {{ department.department_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>Select Doctor</label>
+            <select name="doctor_id" required>
+                <option value="">Choose Doctor</option>
+            </select>
+
+            <label>Appointment Date</label>
+            <input type="date" name="appointment_date" required>
+
+            <label>Appointment Time</label>
+            <input type="time" name="appointment_time" required>
+
+            <label>Reason for Appointment</label>
+            <textarea name="reason" placeholder="Enter reason for appointment"></textarea>
+
+            <button type="submit" class="primary-button">
+                Book Appointment
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('receptionist_appointments') }}">
+            Back to Appointments
+        </a>
+
+    </div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const departmentSelect =
+        document.querySelector('select[name="department_id"]');
+
+    const doctorSelect =
+        document.querySelector('select[name="doctor_id"]');
+
+    departmentSelect.addEventListener("change", function () {
+
+        const departmentId = this.value;
+
+        doctorSelect.innerHTML =
+            '<option value="">Loading doctors...</option>';
+
+        if (!departmentId) {
+            doctorSelect.innerHTML =
+                '<option value="">Choose a Doctor</option>';
+            return;
+        }
+
+        fetch(`/get-doctors/${departmentId}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Unable to load doctors");
+                }
+                return response.json();
+            })
+            .then(doctors => {
+
+                doctorSelect.innerHTML =
+                    '<option value="">Choose a Doctor</option>';
+
+                if (doctors.length === 0) {
+                    doctorSelect.innerHTML =
+                        '<option value="">No doctors available</option>';
+                    return;
+                }
+
+                doctors.forEach(doctor => {
+
+                    const option = document.createElement("option");
+
+                    option.value = doctor.doctor_id;
+
+                    option.textContent =
+                        doctor.doctor_name + " - " +
+                        doctor.specialization;
+
+                    doctorSelect.appendChild(option);
+                });
+
+            })
+            .catch(error => {
+                console.error(error);
+
+                doctorSelect.innerHTML =
+                    '<option value="">Unable to load doctors</option>';
+            });
+
+    });
+
+});
+</script>
+
+</body>
+</html>
