@@ -799,6 +799,116 @@ def receptionist_departments():
         departments=departments
     )
 
+@app.route("/receptionist-profile")
+def receptionist_profile():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            receptionist_id,
+            receptionist_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email,
+            address,
+            joining_date,
+            shift,
+            employment_status
+        FROM Receptionists
+        WHERE receptionist_id = %s
+    """
+
+    cursor.execute(query, (session["receptionist_id"],))
+    receptionist = cursor.fetchone()
+    cursor.close()
+
+    if not receptionist:
+        flash("Receptionist profile not found!", "error")
+        return redirect(url_for("receptionist_dashboard"))
+
+    return render_template(
+        "receptionist_profile.html",
+        receptionist=receptionist
+    )
+
+@app.route("/edit-receptionist-profile", methods=["GET", "POST"])
+def edit_receptionist_profile():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    if request.method == "POST":
+
+        receptionist_name = request.form["receptionist_name"]
+        date_of_birth = request.form["date_of_birth"] or None
+        gender = request.form["gender"]
+        phone_number = request.form["phone_number"]
+        email = request.form["email"]
+        address = request.form["address"]
+
+        query = """
+            UPDATE Receptionists
+            SET receptionist_name = %s,
+                date_of_birth = %s,
+                gender = %s,
+                phone_number = %s,
+                email = %s,
+                address = %s
+            WHERE receptionist_id = %s
+        """
+
+        values = (
+            receptionist_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email,
+            address,
+            session["receptionist_id"]
+        )
+
+        try:
+            cursor.execute(query, values)
+            db.commit()
+
+            session["receptionist_name"] = receptionist_name
+
+            flash("Profile updated successfully!", "success")
+
+        except mysql.connector.IntegrityError:
+            db.rollback()
+            flash("Phone number or email already exists!", "error")
+
+        finally:
+            cursor.close()
+
+        return redirect(url_for("edit_receptionist_profile"))
+
+    cursor.execute(
+        """
+        SELECT *
+        FROM Receptionists
+        WHERE receptionist_id = %s
+        """,
+        (session["receptionist_id"],)
+    )
+
+    receptionist = cursor.fetchone()
+    cursor.close()
+
+    return render_template(
+        "edit_receptionist_profile.html",
+        receptionist=receptionist
+    )
 @app.route("/get-doctors/<int:department_id>")
 def get_doctors(department_id):
 

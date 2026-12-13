@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>My Profile</h1>
+        <p>View your personal and employment details.</p>
+
+        <div class="table-container">
+
+            <table>
+                <tbody>
+                    <tr>
+                        <th>Receptionist ID</th>
+                        <td>{{ receptionist.receptionist_id }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Full Name</th>
+                        <td>{{ receptionist.receptionist_name }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Date of Birth</th>
+                        <td>
+                            {{ receptionist.date_of_birth.strftime('%d-%m-%Y') if receptionist.date_of_birth else 'Not Provided' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Gender</th>
+                        <td>{{ receptionist.gender or 'Not Provided' }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Phone Number</th>
+                        <td>{{ receptionist.phone_number }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ receptionist.email }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Address</th>
+                        <td>{{ receptionist.address or 'Not Provided' }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Joining Date</th>
+                        <td>
+                            {{ receptionist.joining_date.strftime('%d-%m-%Y') if receptionist.joining_date else 'Not Provided' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Shift</th>
+                        <td>{{ receptionist.shift or 'Not Provided' }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Employment Status</th>
+                        <td>{{ receptionist.employment_status }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+        <a href="{{ url_for('edit_receptionist_profile') }}"
+            class="primary-button">
+            Edit My Profile
+        </a>
+
+        <a href="{{ url_for('receptionist_dashboard') }}">
+            Back to Receptionist Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>
