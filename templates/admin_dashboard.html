@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Welcome, Admin!</h1>
+        <p>Manage and monitor all hospital activities.</p>
+
+        <div class="dashboard-grid">
+
+            <div class="dashboard-item">
+                <h3>Patient Management</h3>
+                <p>View and manage hospital patients.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>Doctor Management</h3>
+                <p>Add and manage hospital doctors.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>Receptionist Management</h3>
+                <p>Create and manage receptionist accounts.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>Department Management</h3>
+                <p>Add and manage hospital departments.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>Appointment Management</h3>
+                <p>View and manage all appointments.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>Medical Records</h3>
+                <p>Manage hospital medical records.</p>
+            </div>
+
+            <div class="dashboard-item">
+                <h3>My Profile</h3>
+                <p>View admin account details.</p>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('logout') }}">Logout</a>
+
+    </div>
+
+</body>
+</html>

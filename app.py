@@ -193,6 +193,51 @@ def receptionist_login():
 
     return render_template("receptionist_login.html")
 
+@app.route("/admin-login", methods=["GET", "POST"])
+def admin_login():
+
+    if request.method == "POST":
+
+        phone_number = request.form["phone_number"]
+        password = request.form["password"]
+
+        cursor = db.cursor(dictionary=True)
+
+        query = """
+            SELECT *
+            FROM Admins
+            WHERE phone_number = %s
+        """
+
+        cursor.execute(query, (phone_number,))
+        admin = cursor.fetchone()
+        cursor.close()
+
+        if admin and check_password_hash(
+            admin["password_hash"], password
+        ):
+
+            session.clear()
+            session["admin_id"] = admin["admin_id"]
+            session["admin_name"] = admin["admin_name"]
+
+            return redirect(url_for("admin_dashboard"))
+
+        else:
+            flash("Invalid phone number or password!", "error")
+            return redirect(url_for("admin_login"))
+
+    return render_template("admin_login.html")
+
+@app.route("/admin-dashboard")
+def admin_dashboard():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    return render_template("admin_dashboard.html")
+
 @app.route("/receptionist-dashboard")
 def receptionist_dashboard():
 
