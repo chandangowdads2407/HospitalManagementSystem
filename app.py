@@ -328,7 +328,111 @@ def admin_register_patient():
 
     return render_template("admin_register_patient.html")
 
+@app.route("/admin-doctors")
+def admin_doctors():
 
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    return render_template("admin_doctors.html")
+
+@app.route("/admin-view-doctors")
+def admin_view_doctors():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            d.doctor_id,
+            d.doctor_name,
+            d.specialization,
+            d.phone_number,
+            d.email,
+            dep.department_name
+        FROM Doctors d
+        JOIN Departments dep
+        ON d.department_id = dep.department_id
+        ORDER BY d.doctor_id DESC
+    """
+
+    cursor.execute(query)
+    doctors = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "admin_view_doctors.html",
+        doctors=doctors
+    )
+
+@app.route("/admin-add-doctor", methods=["GET", "POST"])
+def admin_add_doctor():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    if request.method == "POST":
+
+        doctor_name = request.form["doctor_name"]
+        specialization = request.form["specialization"]
+        phone_number = request.form["phone_number"]
+        email = request.form.get("email") or None
+        department_id = request.form["department_id"]
+
+        cursor = db.cursor()
+
+        query = """
+            INSERT INTO Doctors
+            (doctor_name, specialization, phone_number,
+             email, department_id)
+            VALUES (%s, %s, %s, %s, %s)
+        """
+
+        values = (
+            doctor_name,
+            specialization,
+            phone_number,
+            email,
+            department_id
+        )
+
+        try:
+            cursor.execute(query, values)
+            db.commit()
+
+            flash("Doctor Added Successfully!", "success")
+
+        except mysql.connector.IntegrityError:
+            db.rollback()
+            flash("Phone number or email already exists!", "error")
+
+        finally:
+            cursor.close()
+
+        return redirect(url_for("admin_add_doctor"))
+
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT department_id, department_name
+        FROM Departments
+        ORDER BY department_name
+    """)
+
+    departments = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "admin_add_doctor.html",
+        departments=departments
+    )
+
+    
 @app.route("/receptionist-dashboard")
 def receptionist_dashboard():
 
