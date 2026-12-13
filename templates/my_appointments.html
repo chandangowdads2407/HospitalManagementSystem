@@ -60,7 +60,10 @@
 
                         <p>
                             <strong>Status:</strong>
-                            {{ appointment.status }}
+
+                            <span class="appointment-status {{ appointment.status|lower }}">
+                                {{ appointment.status }}
+                            </span>
                         </p>
 
                     </div>
