@@ -476,6 +476,119 @@ def admin_view_receptionists():
     )
 
 
+@app.route("/admin-edit-receptionist/<int:receptionist_id>", methods=["GET", "POST"])
+def admin_edit_receptionist(receptionist_id):
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute(
+        "SELECT * FROM Receptionists WHERE receptionist_id = %s",
+        (receptionist_id,)
+    )
+
+    receptionist = cursor.fetchone()
+
+    if receptionist is None:
+        cursor.close()
+        flash("Receptionist not found!", "error")
+        return redirect(url_for("admin_view_receptionists"))
+
+    if request.method == "POST":
+
+        receptionist_name = request.form["receptionist_name"]
+        date_of_birth = request.form.get("date_of_birth") or None
+        gender = request.form.get("gender") or None
+        phone_number = request.form["phone_number"]
+        email = request.form["email"]
+        address = request.form.get("address") or None
+        joining_date = request.form.get("joining_date") or None
+        shift = request.form.get("shift") or None
+        employment_status = request.form["employment_status"]
+
+        query = """
+            UPDATE Receptionists
+            SET
+                receptionist_name = %s,
+                date_of_birth = %s,
+                gender = %s,
+                phone_number = %s,
+                email = %s,
+                address = %s,
+                joining_date = %s,
+                shift = %s,
+                employment_status = %s
+            WHERE receptionist_id = %s
+        """
+
+        values = (
+            receptionist_name,
+            date_of_birth,
+            gender,
+            phone_number,
+            email,
+            address,
+            joining_date,
+            shift,
+            employment_status,
+            receptionist_id
+        )
+
+        try:
+            cursor.execute(query, values)
+            db.commit()
+            flash("Receptionist details updated successfully!", "success")
+            cursor.close()
+            return redirect(url_for("admin_view_receptionists"))
+
+        except mysql.connector.IntegrityError:
+            db.rollback()
+            flash("Phone number or email already exists!", "error")
+
+    cursor.close()
+
+    return render_template(
+        "admin_edit_receptionist.html",
+        receptionist=receptionist
+    )
+
+
+@app.route("/admin-delete-receptionist/<int:receptionist_id>", methods=["POST"])
+def admin_delete_receptionist(receptionist_id):
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor()
+
+    try:
+        cursor.execute(
+            "DELETE FROM Receptionists WHERE receptionist_id = %s",
+            (receptionist_id,)
+        )
+
+        if cursor.rowcount == 0:
+            flash("Receptionist not found!", "error")
+        else:
+            db.commit()
+            flash("Receptionist deleted successfully!", "success")
+
+    except mysql.connector.Error:
+        db.rollback()
+        flash(
+            "Unable to delete receptionist. Related records may exist.",
+            "error"
+        )
+
+    finally:
+        cursor.close()
+
+    return redirect(url_for("admin_view_receptionists"))
+
 @app.route("/admin-add-receptionist", methods=["GET", "POST"])
 def admin_add_receptionist():
 

@@ -29,6 +29,7 @@
                         <th>Joining Date</th>
                         <th>Shift</th>
                         <th>Employment Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
 
@@ -45,10 +46,25 @@
                         <td>{{ receptionist.joining_date }}</td>
                         <td>{{ receptionist.shift }}</td>
                         <td>{{ receptionist.employment_status }}</td>
+                        <td>
+                            <a href="{{ url_for('admin_edit_receptionist', receptionist_id=receptionist.receptionist_id) }}">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                action="{{ url_for('admin_delete_receptionist', receptionist_id=receptionist.receptionist_id) }}"
+                                onsubmit="return confirm('Are you sure you want to delete this receptionist?');">
+
+                                <button type="submit" class="delete-button">
+                                    Delete
+                                </button>
+
+                            </form>
+                        </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="10">No receptionists found.</td>
+                        <td colspan="11">No receptionists found.</td>
                     </tr>
                     {% endfor %}
                 </tbody>

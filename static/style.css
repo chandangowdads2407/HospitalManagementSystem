@@ -937,3 +937,111 @@ body {
 .table-container tbody tr:last-child td {
     border-bottom: none;
 }
+
+.dashboard-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+.dashboard-container h1 {
+    color: #075b9b;
+    margin-bottom: 10px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.dashboard-item {
+    display: block;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.dashboard-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 15px rgba(0, 80, 140, 0.12);
+}
+
+/* ADD NEW RECEPTIONIST FORM */
+
+.registration-card {
+    width: 90%;
+    max-width: 650px;
+    margin: 40px auto;
+    padding: 35px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0, 50, 100, 0.10);
+}
+
+.registration-card h1 {
+    color: #075b9b;
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.registration-card p {
+    color: #667788;
+    margin-bottom: 25px;
+}
+
+.registration-card form label {
+    display: block;
+    margin: 15px 0 7px;
+    color: #18334b;
+    font-weight: 600;
+}
+
+.registration-card form input,
+.registration-card form select,
+.registration-card form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd8e3;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    outline: none;
+}
+
+.registration-card form input:focus,
+.registration-card form select:focus,
+.registration-card form textarea:focus {
+    border-color: #0878c9;
+    box-shadow: 0 0 0 3px rgba(8, 120, 201, 0.10);
+}
+
+.registration-card form textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.registration-card form button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 25px;
+    background: #0878c9;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.registration-card form button:hover {
+    background: #075b9b;
+}
+
+.registration-card > a {
+    display: block;
+    margin-top: 20px;
+    color: #0878c9;
+    text-decoration: none;
+}

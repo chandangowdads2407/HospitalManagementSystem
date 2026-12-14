@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Receptionist - Carewell Hospital</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="registration-card">
+
+        <h1>Edit Receptionist Details</h1>
+        <p>Update the receptionist's information below.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>Receptionist ID</label>
+            <input type="text"
+                   value="{{ receptionist.receptionist_id }}"
+                   readonly>
+
+            <label>Receptionist Name</label>
+            <input type="text" name="receptionist_name"
+                   value="{{ receptionist.receptionist_name }}" required>
+
+            <label>Date of Birth</label>
+            <input type="date" name="date_of_birth"
+                   value="{{ receptionist.date_of_birth or '' }}">
+
+            <label>Gender</label>
+            <select name="gender">
+                <option value="">Select Gender</option>
+                <option value="Male" {% if receptionist.gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if receptionist.gender == 'Female' %}selected{% endif %}>Female</option>
+            </select>
+
+            <label>Phone Number</label>
+            <input type="text" name="phone_number"
+                   value="{{ receptionist.phone_number }}" required>
+
+            <label>Email</label>
+            <input type="email" name="email"
+                   value="{{ receptionist.email }}" required>
+
+            <label>Address</label>
+            <textarea name="address">{{ receptionist.address or '' }}</textarea>
+
+            <label>Joining Date</label>
+            <input type="date" name="joining_date"
+                   value="{{ receptionist.joining_date or '' }}">
+
+            <label>Shift</label>
+            <select name="shift">
+                <option value="">Select Shift</option>
+                <option value="Morning" {% if receptionist.shift == 'Morning' %}selected{% endif %}>Morning</option>
+                <option value="Afternoon" {% if receptionist.shift == 'Afternoon' %}selected{% endif %}>Afternoon</option>
+                <option value="Night" {% if receptionist.shift == 'Night' %}selected{% endif %}>Night</option>
+            </select>
+
+            <label>Employment Status</label>
+            <select name="employment_status">
+                <option value="Active" {% if receptionist.employment_status == 'Active' %}selected{% endif %}>Active</option>
+                <option value="Inactive" {% if receptionist.employment_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+
+            <button type="submit">Update Receptionist</button>
+
+        </form>
+
+        <a href="{{ url_for('admin_view_receptionists') }}">
+            Back to Receptionist List
+        </a>
+
+    </div>
+
+</body>
+</html>
