@@ -369,6 +369,175 @@ def admin_view_doctors():
         doctors=doctors
     )
 
+@app.route("/admin-view-departments")
+def admin_view_departments():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            department_id,
+            department_name,
+            description
+        FROM Departments
+        ORDER BY department_id DESC
+    """
+
+    cursor.execute(query)
+    departments = cursor.fetchall()
+    cursor.close()
+
+    return render_template(
+        "admin_view_departments.html",
+        departments=departments
+    )
+@app.route("/admin-edit-department/<int:department_id>", methods=["GET", "POST"])
+def admin_edit_department(department_id):
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute(
+        "SELECT * FROM Departments WHERE department_id = %s",
+        (department_id,)
+    )
+
+    department = cursor.fetchone()
+
+    if department is None:
+        cursor.close()
+        flash("Department not found!", "error")
+        return redirect(url_for("admin_view_departments"))
+
+    if request.method == "POST":
+
+        department_name = request.form["department_name"]
+        description = request.form.get("description") or None
+
+        query = """
+            UPDATE Departments
+            SET department_name = %s,
+                description = %s
+            WHERE department_id = %s
+        """
+
+        values = (
+            department_name,
+            description,
+            department_id
+        )
+
+        try:
+            cursor.execute(query, values)
+            db.commit()
+
+            flash("Department details updated successfully!", "success")
+
+            cursor.close()
+            return redirect(url_for("admin_view_departments"))
+
+        except mysql.connector.IntegrityError:
+            db.rollback()
+            flash("Department name already exists!", "error")
+
+    cursor.close()
+
+    return render_template(
+        "admin_edit_department.html",
+        department=department
+    )
+@app.route("/admin-delete-department/<int:department_id>", methods=["POST"])
+def admin_delete_department(department_id):
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor()
+
+    try:
+        # Check whether doctors are assigned to this department
+        cursor.execute(
+            "SELECT COUNT(*) FROM Doctors WHERE department_id = %s",
+            (department_id,)
+        )
+
+        total_doctors = cursor.fetchone()[0]
+
+        if total_doctors > 0:
+            flash(
+                "Cannot delete this department because doctors are assigned to it!",
+                "error"
+            )
+
+        else:
+            cursor.execute(
+                "DELETE FROM Departments WHERE department_id = %s",
+                (department_id,)
+            )
+
+            if cursor.rowcount == 0:
+                flash("Department not found!", "error")
+            else:
+                db.commit()
+                flash("Department deleted successfully!", "success")
+
+    except mysql.connector.Error:
+        db.rollback()
+        flash("Unable to delete this department!", "error")
+
+    finally:
+        cursor.close()
+
+    return redirect(url_for("admin_view_departments"))
+    
+
+@app.route("/admin-add-department", methods=["GET", "POST"])
+def admin_add_department():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    if request.method == "POST":
+
+        department_name = request.form["department_name"]
+        description = request.form.get("description") or None
+
+        cursor = db.cursor()
+
+        query = """
+            INSERT INTO Departments
+            (department_name, description)
+            VALUES (%s, %s)
+        """
+
+        values = (department_name, description)
+
+        try:
+            cursor.execute(query, values)
+            db.commit()
+
+            flash("Department Added Successfully!", "success")
+
+        except mysql.connector.IntegrityError:
+            db.rollback()
+            flash("Department name already exists!", "error")
+
+        finally:
+            cursor.close()
+
+        return redirect(url_for("admin_add_department"))
+
+    return render_template("admin_add_department.html")
+
 @app.route("/admin-add-doctor", methods=["GET", "POST"])
 def admin_add_doctor():
 
@@ -441,6 +610,15 @@ def admin_receptionists():
 
     return render_template("admin_receptionists.html")
 
+@app.route("/admin-departments")
+def admin_departments():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    return render_template("admin_departments.html")
+    
 @app.route("/admin-view-receptionists")
 def admin_view_receptionists():
 

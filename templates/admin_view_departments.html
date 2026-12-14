@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>View Departments - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Hospital Departments</h1>
+        <p>View all registered hospital departments.</p>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Department ID</th>
+                        <th>Department Name</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for department in departments %}
+
+                    <tr>
+                        <td>{{ department.department_id }}</td>
+                        <td>{{ department.department_name }}</td>
+                        <td>{{ department.description or 'Not Provided' }}</td>
+                    
+                      <td>
+                        <a href="{{ url_for('admin_edit_department',
+                            department_id=department.department_id) }}"
+                            class="primary-button">
+                         Edit
+                        </a>
+
+                     <form method="POST"
+                            action="{{ url_for('admin_delete_department',
+                                        department_id=department.department_id) }}"
+                                style="display: inline;"
+                            onsubmit="return confirm('Are you sure you want to delete this department?');">
+
+                        <button type="submit" class="primary-button">
+                            Delete
+                        </button>
+
+                     </form>
+                    </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4">No departments found.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <br>
+
+        <a href="{{ url_for('admin_departments') }}">
+            Back to Department Management
+        </a>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Department Management - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Department Management</h1>
+        <p>Add and manage hospital departments.</p>
+
+        <div class="dashboard-grid">
+
+            <a href="{{ url_for('admin_view_departments') }}"
+               class="dashboard-item">
+
+                <h3>View All Departments</h3>
+                <p>View hospital department details.</p>
+
+            </a>
+
+            <a href="{{ url_for('admin_add_department') }}"
+                class="dashboard-item">
+
+                <h3>Add New Department</h3>
+                <p>Register a new hospital department.</p>
+
+            </a>
+
+        </div>
+
+        <br>
+
+        <a href="{{ url_for('admin_dashboard') }}">
+            Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

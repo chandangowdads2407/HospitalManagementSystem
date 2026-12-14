@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Department - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="registration-card">
+
+        <h1>Edit Department</h1>
+        <p>Update the hospital department details below.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>Department Name</label>
+            <input type="text"
+                   name="department_name"
+                   value="{{ department.department_name }}"
+                   maxlength="100"
+                   required>
+
+            <label>Description</label>
+            <textarea name="description"
+                      maxlength="255"
+                      rows="4">{{ department.description or '' }}</textarea>
+
+            <button type="submit" class="primary-button">
+                Update Department
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('admin_view_departments') }}">
+            Back to Departments
+        </a>
+
+    </div>
+
+</body>
+</html>
