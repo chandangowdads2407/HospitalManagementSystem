@@ -1868,8 +1868,61 @@ def logout():
     return redirect(url_for("login"))
 
 
-if __name__ == "__main__":
-    app.run(debug=True)
+
+
+@app.route("/change-receptionist-password", methods=["GET", "POST"])
+def change_receptionist_password():
+
+    if "receptionist_id" not in session:
+        flash("Please login as a receptionist first!", "error")
+        return redirect(url_for("receptionist_login"))
+
+    if request.method == "POST":
+
+        current_password = request.form["current_password"]
+        new_password = request.form["new_password"]
+        confirm_password = request.form["confirm_password"]
+
+        cursor = db.cursor(dictionary=True)
+
+        cursor.execute(
+            "SELECT password_hash FROM Receptionists WHERE receptionist_id = %s",
+            (session["receptionist_id"],)
+        )
+
+        receptionist = cursor.fetchone()
+
+        if not receptionist or not check_password_hash(
+            receptionist["password_hash"], current_password
+        ):
+            cursor.close()
+            flash("Current password is incorrect!", "error")
+            return redirect(url_for("change_receptionist_password"))
+
+        if new_password != confirm_password:
+            cursor.close()
+            flash("New passwords do not match!", "error")
+            return redirect(url_for("change_receptionist_password"))
+
+        if len(new_password) < 8:
+            cursor.close()
+            flash("New password must contain at least 8 characters!", "error")
+            return redirect(url_for("change_receptionist_password"))
+
+        new_password_hash = generate_password_hash(new_password)
+
+        cursor.execute(
+            "UPDATE Receptionists SET password_hash = %s WHERE receptionist_id = %s",
+            (new_password_hash, session["receptionist_id"])
+        )
+
+        db.commit()
+        cursor.close()
+
+        flash("Password changed successfully!", "success")
+        return redirect(url_for("receptionist_profile"))
+
+    return render_template("change_receptionist_password.html")
 
 if __name__ == "__main__":
     app.run(debug=True)
