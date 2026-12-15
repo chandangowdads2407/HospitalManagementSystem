@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Medical Records - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Hospital Medical Records</h1>
+        <p>View all patient medical records.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="table-responsive">
+
+            <table class="appointments-table">
+
+                <thead>
+                    <tr>
+                        <th>Record ID</th>
+                        <th>Patient Name</th>
+                        <th>Doctor Name</th>
+                        <th>Record Date</th>
+                        <th>Diagnosis</th>
+                        <th>Prescription</th>
+                        <th>Notes</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.record_id }}</td>
+                        <td>{{ record.patient_name }}</td>
+                        <td>{{ record.doctor_name }}</td>
+                        <td>{{ record.record_date }}</td>
+                        <td>{{ record.diagnosis }}</td>
+                        <td>{{ record.prescription or 'Not Provided' }}</td>
+                        <td>{{ record.notes or 'Not Provided' }}</td>
+                        <td>
+                            <a href="{{ url_for('admin_medical_record_details',
+                                record_id=record.record_id) }}">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="8">
+                            No medical records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <br>
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="primary-button">
+            Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

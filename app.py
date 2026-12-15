@@ -2274,5 +2274,86 @@ def admin_appointment_details(appointment_id):
         appointment=appointment
     )
 
+
+@app.route("/admin-medical-records")
+def admin_medical_records():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            mr.record_id,
+            p.patient_name,
+            doc.doctor_name,
+            mr.record_date,
+            mr.diagnosis,
+            mr.prescription,
+            mr.notes
+        FROM MedicalRecords mr
+        JOIN Patients p
+            ON mr.patient_id = p.patient_id
+        JOIN Doctors doc
+            ON mr.doctor_id = doc.doctor_id
+        ORDER BY mr.record_date DESC
+    """
+
+    cursor.execute(query)
+    records = cursor.fetchall()
+
+    cursor.close()
+
+    return render_template(
+        "admin_medical_records.html",
+        records=records
+    )
+
+
+@app.route("/admin-medical-record-details/<int:record_id>")
+def admin_medical_record_details(record_id):
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            mr.record_id,
+            p.patient_name,
+            p.phone_number,
+            p.email,
+            doc.doctor_name,
+            mr.record_date,
+            mr.diagnosis,
+            mr.prescription,
+            mr.notes,
+            mr.created_at
+        FROM MedicalRecords mr
+        JOIN Patients p
+            ON mr.patient_id = p.patient_id
+        JOIN Doctors doc
+            ON mr.doctor_id = doc.doctor_id
+        WHERE mr.record_id = %s
+    """
+
+    cursor.execute(query, (record_id,))
+    record = cursor.fetchone()
+
+    cursor.close()
+
+    if not record:
+        flash("Medical record not found!", "error")
+        return redirect(url_for("admin_medical_records"))
+
+    return render_template(
+        "admin_medical_record_details.html",
+        record=record
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)

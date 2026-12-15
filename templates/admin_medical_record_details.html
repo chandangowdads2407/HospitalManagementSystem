@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Medical Record Details - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Medical Record Details</h1>
+        <p>Complete patient medical record information.</p>
+
+        <div class="profile-card">
+
+            <h2>Medical Information</h2>
+
+            <div class="appointment-detail-row">
+                <strong>Record ID</strong>
+                <span>{{ record.record_id }}</span>
+            </div>
+
+            <div class="appointment-detail-row">
+                <strong>Patient Name</strong>
+                <span>{{ record.patient_name }}</span>
+            </div>
+
+            <div class="appointment-detail-row">
+                <strong>Phone Number</strong>
+                <span>{{ record.phone_number }}</span>
+            </div>
+
+            <div class="appointment-detail-row">
+                <strong>Email</strong>
+                <span>{{ record.email or 'Not Provided' }}</span>
+            </div>
+
+            <div class="appointment-detail-row">
+                <strong>Doctor Name</strong>
+                <span>{{ record.doctor_name }}</span>
+            </div>
+
+            <div class="appointment-detail-row">
+                <strong>Record Date</strong>
+                <span>{{ record.record_date }}</span>
+            </div>
+
+            <div class="appointment-detail-row">
+                <strong>Diagnosis</strong>
+                <span>{{ record.diagnosis }}</span>
+            </div>
+
+            <div class="appointment-detail-row">
+                <strong>Prescription</strong>
+                <span>{{ record.prescription or 'Not Provided' }}</span>
+            </div>
+
+            <div class="appointment-detail-row">
+                <strong>Notes</strong>
+                <span>{{ record.notes or 'Not Provided' }}</span>
+            </div>
+
+            <div class="appointment-detail-row">
+                <strong>Created At</strong>
+                <span>{{ record.created_at }}</span>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('admin_medical_records') }}"
+           class="primary-button">
+            Back to Medical Records
+        </a>
+
+    </div>
+
+</body>
+</html>
