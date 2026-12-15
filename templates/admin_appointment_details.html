@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Appointment Details - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Appointment Details</h1>
+        <p>View complete appointment information.</p>
+
+        
+<div class="profile-card">
+
+    <h2>Appointment Information</h2>
+
+    <div class="appointment-detail-row">
+        <strong>Appointment ID</strong>
+        <span>{{ appointment.appointment_id }}</span>
+    </div>
+
+    <div class="appointment-detail-row">
+        <strong>Patient Name</strong>
+        <span>{{ appointment.patient_name }}</span>
+    </div>
+
+    <div class="appointment-detail-row">
+        <strong>Phone Number</strong>
+        <span>{{ appointment.phone_number }}</span>
+    </div>
+
+    <div class="appointment-detail-row">
+        <strong>Email</strong>
+        <span>{{ appointment.email or 'Not Provided' }}</span>
+    </div>
+
+    <div class="appointment-detail-row">
+        <strong>Doctor Name</strong>
+        <span>{{ appointment.doctor_name }}</span>
+    </div>
+
+    <div class="appointment-detail-row">
+        <strong>Department</strong>
+        <span>{{ appointment.department_name }}</span>
+    </div>
+
+    <div class="appointment-detail-row">
+        <strong>Appointment Date</strong>
+        <span>{{ appointment.appointment_date }}</span>
+    </div>
+
+    <div class="appointment-detail-row">
+        <strong>Appointment Time</strong>
+        <span>{{ appointment.appointment_time }}</span>
+    </div>
+
+    <div class="appointment-detail-row">
+        <strong>Reason</strong>
+        <span>{{ appointment.reason }}</span>
+    </div>
+
+    <div class="appointment-detail-row">
+        <strong>Status</strong>
+        <span>{{ appointment.status }}</span>
+    </div>
+
+</div>
+
+
+        <a href="{{ url_for('admin_appointments') }}"
+           class="primary-button">
+            Back to Appointments
+        </a>
+
+    </div>
+
+</body>
+</html>

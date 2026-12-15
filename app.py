@@ -2102,5 +2102,164 @@ def change_receptionist_password():
 
     return render_template("change_receptionist_password.html")
 
+
+@app.route("/admin-appointments")
+def admin_appointments():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    status_filter = request.args.get("status", "All")
+
+    allowed_statuses = [
+        "All",
+        "Pending",
+        "Confirmed",
+        "Rejected",
+        "Cancelled"
+    ]
+
+    if status_filter not in allowed_statuses:
+        status_filter = "All"
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            a.appointment_id,
+            p.patient_name,
+            doc.doctor_name,
+            a.appointment_date,
+            a.appointment_time,
+            a.reason,
+            a.status
+        FROM Appointments a
+        JOIN Patients p
+            ON a.patient_id = p.patient_id
+        JOIN Doctors doc
+            ON a.doctor_id = doc.doctor_id
+    """
+
+    if status_filter != "All":
+        query += " WHERE a.status = %s"
+
+        query += """
+            ORDER BY a.appointment_date DESC,
+                     a.appointment_time DESC
+        """
+
+        cursor.execute(query, (status_filter,))
+
+    else:
+        query += """
+            ORDER BY a.appointment_date DESC,
+                     a.appointment_time DESC
+        """
+
+        cursor.execute(query)
+
+        appointments = cursor.fetchall()
+
+            # Get appointment summary counts
+        summary_query = """
+                SELECT
+             COUNT(*) AS total,
+            COALESCE(SUM(status = 'Pending'), 0) AS pending,
+            COALESCE(SUM(status = 'Confirmed'), 0) AS confirmed,
+            COALESCE(SUM(status = 'Rejected'), 0) AS rejected,
+            COALESCE(SUM(status = 'Cancelled'), 0) AS cancelled
+            FROM Appointments
+            """
+
+        cursor.execute(summary_query)
+        summary = cursor.fetchone()
+
+        cursor.close()
+
+        return render_template(
+            "admin_appointments.html",
+            appointments=appointments,
+            status_filter=status_filter,
+            summary=summary
+    )
+
+@app.route("/admin-cancel-appointment/<int:appointment_id>", methods=["POST"])
+def admin_cancel_appointment(appointment_id):
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor()
+
+    query = """
+        UPDATE Appointments
+        SET status = 'Cancelled'
+        WHERE appointment_id = %s
+        AND status IN ('Pending', 'Confirmed')
+    """
+
+    cursor.execute(query, (appointment_id,))
+
+    if cursor.rowcount > 0:
+        db.commit()
+        flash("Appointment cancelled successfully!", "success")
+    else:
+        db.rollback()
+        flash(
+            "Appointment cannot be cancelled. It may already be rejected or cancelled.",
+            "error"
+        )
+
+    cursor.close()
+
+    return redirect(url_for("admin_appointments"))
+
+@app.route("/admin-appointment-details/<int:appointment_id>")
+def admin_appointment_details(appointment_id):
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT
+            a.appointment_id,
+            p.patient_name,
+            p.phone_number,
+            p.email,
+            doc.doctor_name,
+            d.department_name,
+            a.appointment_date,
+            a.appointment_time,
+            a.reason,
+            a.status
+        FROM Appointments a
+        JOIN Patients p
+            ON a.patient_id = p.patient_id
+        JOIN Doctors doc
+            ON a.doctor_id = doc.doctor_id
+        JOIN Departments d
+            ON doc.department_id = d.department_id
+        WHERE a.appointment_id = %s
+    """
+
+    cursor.execute(query, (appointment_id,))
+    appointment = cursor.fetchone()
+
+    cursor.close()
+
+    if not appointment:
+        flash("Appointment not found!", "error")
+        return redirect(url_for("admin_appointments"))
+
+    return render_template(
+        "admin_appointment_details.html",
+        appointment=appointment
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)

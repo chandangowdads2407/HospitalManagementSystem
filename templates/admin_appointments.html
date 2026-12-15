@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Appointments - Carewell Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Hospital Appointments</h1>
+        <p>View and manage all hospital appointments.</p>
+
+<div class="appointment-summary">
+
+    <div class="summary-card">
+        <h3>Total Appointments</h3>
+        <h2>{{ summary.total }}</h2>
+    </div>
+
+    <div class="summary-card">
+        <h3>Pending</h3>
+        <h2>{{ summary.pending }}</h2>
+    </div>
+
+    <div class="summary-card">
+        <h3>Confirmed</h3>
+        <h2>{{ summary.confirmed }}</h2>
+    </div>
+
+    <div class="summary-card">
+        <h3>Rejected</h3>
+        <h2>{{ summary.rejected }}</h2>
+    </div>
+
+    <div class="summary-card">
+        <h3>Cancelled</h3>
+        <h2>{{ summary.cancelled }}</h2>
+    </div>
+
+</div>
+
+
+<div class="appointment-filter">
+
+    <form method="GET" action="{{ url_for('admin_appointments') }}">
+
+        <label for="status">Filter by Status:</label>
+
+        <select name="status" id="status" onchange="this.form.submit()">
+
+            <option value="All"
+                {% if status_filter == 'All' %}selected{% endif %}>
+                All Appointments
+            </option>
+
+            <option value="Pending"
+                {% if status_filter == 'Pending' %}selected{% endif %}>
+                Pending
+            </option>
+
+            <option value="Confirmed"
+                {% if status_filter == 'Confirmed' %}selected{% endif %}>
+                Confirmed
+            </option>
+
+            <option value="Rejected"
+                {% if status_filter == 'Rejected' %}selected{% endif %}>
+                Rejected
+            </option>
+
+            <option value="Cancelled"
+                {% if status_filter == 'Cancelled' %}selected{% endif %}>
+                Cancelled
+            </option>
+
+        </select>
+
+    </form>
+
+</div>
+
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="table-responsive">
+
+        <table class="appointments-table">
+
+            <thead>
+                <tr>
+                    <th>Appointment ID</th>
+                    <th>Patient Name</th>
+                    <th>Doctor Name</th>
+                    <th>Appointment Date</th>
+                    <th>Appointment Time</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for appointment in appointments %}
+
+                <tr>
+                    <td>{{ appointment.appointment_id }}</td>
+                    <td>{{ appointment.patient_name }}</td>
+                    <td>{{ appointment.doctor_name }}</td>
+                    <td>{{ appointment.appointment_date }}</td>
+                    <td>{{ appointment.appointment_time }}</td>
+                    <td>{{ appointment.reason or 'Not Provided' }}</td>
+                    <td>{{ appointment.status }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_appointment_details',
+                            appointment_id=appointment.appointment_id) }}">
+                            View
+                        </a>
+                    </td>
+
+                    <td>
+                            {% if appointment.status in ['Pending', 'Confirmed'] %}
+
+                            <form method="POST"
+                                action="{{ url_for('admin_cancel_appointment',
+                                 appointment_id=appointment.appointment_id) }}"
+                                onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+
+                                <button type="submit" class="primary-button">
+                                        Cancel
+                                </button>
+
+                            </form>
+
+                                {% else %}
+
+                                     Not Available
+
+                                {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8">No appointments found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+            </table>
+
+        </div>
+
+        <br>
+
+        <a href="{{ url_for('admin_dashboard') }}">
+            Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>
