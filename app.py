@@ -2355,5 +2355,90 @@ def admin_medical_record_details(record_id):
         record=record
     )
 
+@app.route("/admin-profile")
+def admin_profile():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    query = """
+        SELECT admin_id, admin_name, phone_number, email, created_at
+        FROM admins
+        WHERE admin_id = %s
+    """
+
+    cursor.execute(query, (session["admin_id"],))
+    admin = cursor.fetchone()
+
+    cursor.close()
+
+    if not admin:
+        flash("Admin details not found!", "error")
+        return redirect(url_for("admin_login"))
+
+    return render_template("admin_profile.html", admin=admin)
+
+
+@app.route("/admin-edit-profile", methods=["GET", "POST"])
+def admin_edit_profile():
+
+    if "admin_id" not in session:
+        flash("Please login as an admin first!", "error")
+        return redirect(url_for("admin_login"))
+
+    cursor = db.cursor(dictionary=True)
+
+    if request.method == "POST":
+
+        admin_name = request.form["admin_name"].strip()
+        phone_number = request.form["phone_number"].strip()
+        email = request.form["email"].strip()
+
+        cursor.execute("""
+            SELECT admin_id
+            FROM admins
+            WHERE (phone_number = %s OR email = %s)
+            AND admin_id != %s
+        """, (phone_number, email, session["admin_id"]))
+
+        existing_admin = cursor.fetchone()
+
+        if existing_admin:
+            cursor.close()
+            flash("Phone number or email already exists!", "error")
+            return redirect(url_for("admin_edit_profile"))
+
+        cursor.execute("""
+            UPDATE admins
+            SET admin_name = %s,
+                phone_number = %s,
+                email = %s
+            WHERE admin_id = %s
+        """, (admin_name, phone_number, email, session["admin_id"]))
+
+        db.commit()
+        cursor.close()
+
+        flash("Profile updated successfully!", "success")
+        return redirect(url_for("admin_profile"))
+
+    cursor.execute("""
+        SELECT admin_name, phone_number, email
+        FROM admins
+        WHERE admin_id = %s
+    """, (session["admin_id"],))
+
+    admin = cursor.fetchone()
+    cursor.close()
+
+    if not admin:
+        flash("Admin details not found!", "error")
+        return redirect(url_for("admin_login"))
+
+    return render_template("admin_edit_profile.html", admin=admin)
+
 if __name__ == "__main__":
     app.run(debug=True)
