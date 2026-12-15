@@ -236,16 +236,29 @@ def admin_dashboard():
         flash("Please login as an admin first!", "error")
         return redirect(url_for("admin_login"))
 
-    return render_template("admin_dashboard.html")
+    cursor = db.cursor(dictionary=True)
 
-@app.route("/admin-patients")
-def admin_patients():
+    cursor.execute("SELECT COUNT(*) AS total FROM Patients")
+    total_patients = cursor.fetchone()["total"]
 
-    if "admin_id" not in session:
-        flash("Please login as an admin first!", "error")
-        return redirect(url_for("admin_login"))
+    cursor.execute("SELECT COUNT(*) AS total FROM Doctors")
+    total_doctors = cursor.fetchone()["total"]
 
-    return render_template("admin_patients.html")
+    cursor.execute("SELECT COUNT(*) AS total FROM Receptionists")
+    total_receptionists = cursor.fetchone()["total"]
+
+    cursor.execute("SELECT COUNT(*) AS total FROM Departments")
+    total_departments = cursor.fetchone()["total"]
+
+    cursor.close()
+
+    return render_template(
+        "admin_dashboard.html",
+        total_patients=total_patients,
+        total_doctors=total_doctors,
+        total_receptionists=total_receptionists,
+        total_departments=total_departments
+    )
 
 @app.route("/admin-view-patients")
 def admin_view_patients():
